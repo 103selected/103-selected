@@ -1,379 +1,696 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <title>103 SELECTED - GITHUB ADMIN</title>
-    <style>
-        body, html { margin: 0; padding: 0; width: 100%; min-height: 100vh; background-color: #f4f4f4; font-family: 'Helvetica', sans-serif; display: flex; flex-direction: column; align-items: center; }
-        #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; width: 100%; }
-        .login-box { background: #fff; padding: 50px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; flex-direction: column; gap: 20px; width: 350px; text-align: center; }
-        .login-box h1 { margin: 0; font-size: 24px; letter-spacing: 2px; }
-        .login-box input { padding: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; }
-        .login-box button { padding: 15px; background: #000; color: #fff; border: none; font-weight: bold; cursor: pointer; letter-spacing: 1px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>103 SELECTED - 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink:#111; --sub:#55554F; --muted:#6B6B66; --line:#E6E6E3; --line2:#ECECEA; --bg:#F4F4F2; --accent:#E5481F; --accent-ink:#9A2E0E; --accent-bg:#FDEBE4; }
+* { box-sizing: border-box; }
+body, html { margin: 0; padding: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: 'Noto Sans KR', Inter, sans-serif; }
+button, input, select, textarea { font-family: inherit; }
+a { color: var(--ink); }
 
-        #dashboard-screen { display: none; width: 80%; max-width: 1200px; padding: 50px 0; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 2px solid #000; padding-bottom: 20px; }
-        .logout-btn { background: #fff; border: 1px solid #000; padding: 8px 15px; cursor: pointer; }
+/* 로그인 */
+#login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+.login-box { background: #fff; padding: 44px; border-radius: 14px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; width: 380px; max-width: 100%; }
+.login-box h1 { margin: 0; font: 700 20px Inter, sans-serif; letter-spacing: 0.06em; }
+.login-box p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.6; }
 
-        .tab-menu { display: flex; gap: 10px; margin-bottom: 30px; }
-        .tab-btn { padding: 15px 30px; font-size: 15px; font-weight: bold; cursor: pointer; background: #e0e0e0; border: none; letter-spacing: 1px; }
-        .tab-btn.active { background: #000; color: #fff; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+/* 레이아웃 */
+#dashboard-screen { display: none; min-height: 100vh; flex-wrap: wrap; }
+.side { flex: 1 1 220px; max-width: 248px; min-width: 200px; background: #fff; border-right: 1px solid var(--line); padding: 28px 16px; display: flex; flex-direction: column; gap: 28px; }
+.logo { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.logo-mark { width: 32px; height: 32px; background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: center; font: 700 12px Inter, sans-serif; }
+.logo-text { font: 700 15px Inter, sans-serif; letter-spacing: 0.04em; }
+.logo-text small { display: block; font: 500 11px 'Noto Sans KR', sans-serif; letter-spacing: 0; color: var(--muted); }
+.menu { display: flex; flex-direction: column; gap: 4px; }
+.menu-label { font-size: 12px; color: var(--muted); padding: 0 8px 6px; font-weight: 500; }
+.menu button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px 0 4px; border: none; border-radius: 8px; background: transparent; font-size: 14px; font-weight: 500; color: #3A3A37; cursor: pointer; text-align: left; width: 100%; }
+.menu button .bar { width: 3px; height: 18px; border-radius: 2px; }
+.menu button.active { background: var(--bg); font-weight: 700; color: var(--ink); }
+.menu button.active .bar { background: var(--accent); }
+.menu .count { margin-left: auto; font: 600 11px Inter, sans-serif; color: #3A3A37; background: #EDEDEA; border-radius: 10px; padding: 2px 8px; }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.repo-box { padding: 12px; border: 1px solid var(--line2); border-radius: 10px; font-size: 12px; line-height: 1.5; color: var(--sub); }
+.repo-box b { font: 500 12px Inter, sans-serif; color: var(--ink); }
+main { flex: 999 1 560px; min-width: 0; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 24px; }
+.view { display: none; flex-direction: column; gap: 24px; }
+.view.active { display: flex; }
 
-        .add-form { background: #fff; padding: 30px; border-radius: 10px; margin-bottom: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: all 0.3s; }
-        .add-form h2 { grid-column: 1 / -1; margin-top: 0; border-bottom: 1px solid #eee; padding-bottom: 10px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; }
-        .btn-cancel-edit { font-size: 12px; background: #999; color: #fff; border: none; padding: 5px 10px; cursor: pointer; display: none; }
-        
-        .form-group { display: flex; flex-direction: column; gap: 8px; }
-        .form-group.full { grid-column: 1 / -1; }
-        .add-form input, .add-form select, .add-form textarea { padding: 12px; border: 1px solid #ccc; font-family: inherit; }
-        .file-input-wrapper { border: 2px dashed #ccc; padding: 20px; text-align: center; background: #fafafa; cursor: pointer; }
-        .submit-btn { grid-column: 1 / -1; padding: 15px; background: #000; color: #fff; border: none; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        .submit-btn:disabled { background: #999; cursor: wait; }
+/* 공통 */
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.page-head .titles { flex: 1 1 320px; }
+.eyebrow { font-size: 13px; color: var(--muted); font-weight: 500; }
+h1.page-title { margin: 4px 0 0; font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; }
+.page-desc { margin: 8px 0 0; font-size: 14px; line-height: 1.6; color: var(--sub); max-width: 760px; }
+.btn { height: 44px; padding: 0 18px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+.btn-primary { background: var(--ink); color: #fff; border: none; }
+.btn-primary:disabled { background: #999; cursor: wait; }
+.btn-line { background: #fff; color: var(--ink); border: 1px solid #D6D6D2; }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 8px; }
+.btn-danger { background: #fff; color: #B3261E; border: 1px solid #E8C4C0; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.card-pad { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.card h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.stat .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.stat .v { font: 700 28px Inter, sans-serif; margin-top: 6px; }
+.search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; background: #fff; border: 1px solid #E0E0DC; border-radius: 10px; flex: 0 1 280px; color: var(--muted); }
+.search input { border: none; outline: none; background: transparent; font-size: 14px; color: var(--ink); width: 100%; }
+.new-tag { font: 700 10px Inter, sans-serif; color: var(--accent-ink); background: var(--accent-bg); border-radius: 4px; padding: 2px 6px; margin-left: 4px; vertical-align: middle; }
 
-        .item-list { display: flex; flex-direction: column; gap: 10px; }
-        .list-item { background: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid #000; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .item-info-box { display: flex; align-items: center; gap: 15px; }
-        .item-info-box img { width: 50px; height: 50px; object-fit: cover; border-radius: 5px; background: #eee; }
-        .item-text { display: flex; flex-direction: column; gap: 5px; }
-        .item-name { font-weight: bold; font-size: 16px; }
-        .item-meta { color: #666; font-size: 13px; }
-        
-        .item-actions { display: flex; gap: 5px; align-items: center; }
-        .btn-move { padding: 8px 10px; border: 1px solid #ccc; background: #f9f9f9; cursor: pointer; font-size: 12px; font-weight: bold; }
-        .btn-edit { padding: 8px 12px; border: 1px solid #000; background: #fff; color: #000; cursor: pointer; font-size: 12px; margin-left: 10px; }
-        .btn-delete { padding: 8px 12px; border: none; background: #ff4444; color: #fff; cursor: pointer; font-size: 12px; }
+/* 탭·표 */
+.tabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--line2); }
+.tabbar .tab { min-height: 48px; padding: 0 14px; border: none; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--sub); border-bottom: 2px solid transparent; }
+.tabbar .tab.active { font-weight: 700; color: var(--ink); border-bottom-color: var(--accent); }
+.tabbar .tab span { font: 600 12px Inter, sans-serif; color: var(--muted); margin-left: 4px; }
+.tabbar .tools { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 13px; color: var(--sub); }
+.tabbar select, .field select { height: 36px; border: 1px solid #E0E0DC; border-radius: 8px; padding: 0 10px; font-size: 13px; background: #fff; color: var(--ink); }
+.bulkbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line2); background: #FAFAF9; }
+.bulkbar .cnt { font-weight: 700; font-size: 15px; }
+.bulkbar .hint { font-size: 13px; color: var(--muted); }
+.bulkbar .acts { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.scroll-x { overflow-x: auto; }
+table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.t th, .t td { border-bottom: 1px solid var(--line2); text-align: left; padding: 12px; vertical-align: middle; }
+.t thead th { font-size: 12px; font-weight: 600; color: var(--muted); background: #fff; white-space: nowrap; }
+.t tbody tr:last-child td, .t tbody tr:last-child th { border-bottom: none; }
+.t tbody tr:hover td, .t tbody tr:hover th { background: #FAFAF9; }
+.t .num { text-align: right; font-family: Inter, 'Noto Sans KR', sans-serif; }
+.t input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--ink); }
+.prod { display: flex; align-items: center; gap: 12px; }
+.prod img { width: 48px; height: 60px; object-fit: cover; border-radius: 6px; background: #EDEDEA; flex: none; }
+.prod .n { font: 600 14px Inter, 'Noto Sans KR', sans-serif; }
+.prod .b { font: 400 13px Inter, sans-serif; color: var(--muted); margin-top: 2px; }
+.chip { font-size: 12px; font-weight: 600; border-radius: 20px; padding: 4px 10px; white-space: nowrap; display: inline-block; }
+.chip-available { color: var(--accent-ink); background: var(--accent-bg); }
+.chip-coming { color: #1D4E89; background: #E3EDF9; }
+.chip-sold { color: #3A3A37; background: #EDEDEA; }
+.chip-hidden { color: #6B6B66; background: #fff; border: 1px solid #D6D6D2; }
+.code-empty { font-size: 12px; color: var(--muted); border: 1px dashed #CFCFCA; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.code { font: 600 12px Inter, sans-serif; background: #F4F4F2; border-radius: 6px; padding: 3px 8px; white-space: nowrap; }
+.row-acts { display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.icon-btn { width: 32px; height: 32px; border: 1px solid #DADAD6; background: #fff; border-radius: 6px; cursor: pointer; font-size: 11px; color: var(--sub); }
+.link-btn { background: none; border: none; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px; color: var(--ink); }
+.link-btn.danger { color: #B3261E; }
+.empty { padding: 40px; text-align: center; color: var(--muted); font-size: 14px; }
 
-        .preview-container { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px; }
-        .preview-box { position: relative; width: 120px; height: 160px; border: 1px solid #ccc; background: #fff; display: flex; flex-direction: column; border-radius: 5px; overflow: hidden; }
-        .preview-box img { width: 100%; height: 120px; object-fit: cover; background: #000; }
-        .preview-actions { display: flex; height: 40px; }
-        .preview-actions button { flex: 1; border: none; background: #eee; cursor: pointer; font-size: 14px; border-top: 1px solid #ccc; border-right: 1px solid #ccc; font-weight: bold; }
-        .preview-actions button:hover { background: #ddd; }
-        .preview-actions button:last-child { border-right: none; background: #ff4444; color: #fff; }
-        .thumb-badge { position: absolute; top: 0; left: 0; width: 100%; color: #fff; font-size: 12px; text-align: center; padding: 5px 0; font-weight: bold; pointer-events: none; z-index: 2; }
-    </style>
+/* 폼 */
+.form-cols { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.form-left { flex: 1 1 320px; max-width: 420px; display: flex; flex-direction: column; gap: 20px; }
+.form-right { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; color: #3A3A37; }
+.field input, .field select, .field textarea { height: 44px; border: 1px solid #DADAD6; border-radius: 10px; padding: 0 14px; font-size: 14px; color: var(--ink); background: #fff; width: 100%; }
+.field textarea { height: auto; padding: 12px 14px; line-height: 1.6; resize: vertical; }
+.field .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.sub-note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.preview-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.preview-box { position: relative; border: 1px solid #DADAD6; border-radius: 8px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.preview-box img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: #EDEDEA; display: block; }
+.preview-box.main { border: 2px solid var(--ink); }
+.preview-actions { display: flex; }
+.preview-actions button { flex: 1; height: 32px; border: none; border-top: 1px solid #DADAD6; background: #FAFAF9; cursor: pointer; font-size: 12px; }
+.preview-actions button + button { border-left: 1px solid #DADAD6; }
+.preview-actions button:last-child { color: #B3261E; }
+.thumb-badge { position: absolute; top: 6px; left: 6px; color: #fff; font: 700 10px Inter, sans-serif; padding: 3px 6px; border-radius: 4px; pointer-events: none; }
+.file-drop { border: 1px dashed #BDBDB8; border-radius: 10px; background: #FAFAF9; padding: 14px; font-size: 13px; }
+.file-drop input { width: 100%; }
+.form-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.editing-banner { display: none; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; background: var(--accent-bg); color: var(--accent-ink); font-size: 14px; font-weight: 600; }
+.seg { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; }
+.seg button { height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 500; color: var(--sub); cursor: pointer; }
+.seg button.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.warn { font-size: 12px; color: var(--accent-ink); margin-top: 3px; font-weight: 500; }
+.info-cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.info-cards .card { flex: 1 1 300px; padding: 20px; }
+.info-cards h3 { margin: 0 0 8px; font-size: 15px; }
+.info-cards p { margin: 0; font-size: 14px; line-height: 1.6; color: #3A3A37; }
+
+@media (max-width: 760px) {
+  .side { max-width: none; flex-basis: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+  main { padding: 24px 16px 40px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g2, .g3 { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
 </head>
 <body>
 
-    <div id="login-screen">
-        <div class="login-box">
-            <h1>GITHUB ADMIN</h1>
-            <input type="password" id="github-token" placeholder="ghp_ 로 시작하는 암호 입력">
-            <button id="btn-login">LOGIN</button>
-        </div>
+<div id="login-screen">
+  <div class="login-box">
+    <h1>103 SELECTED</h1>
+    <p>GitHub 토큰으로 로그인해요. 토큰은 이 브라우저에만 저장돼요.</p>
+    <div class="field"><label for="github-token">GitHub 토큰</label><input type="password" id="github-token" placeholder="ghp_ 로 시작하는 암호 입력"></div>
+    <button id="btn-login" class="btn btn-primary">로그인</button>
+  </div>
+</div>
+
+<div id="dashboard-screen">
+  <nav class="side" aria-label="관리자 메뉴">
+    <div class="logo"><div class="logo-mark">103</div><div class="logo-text">SELECTED<small>관리자</small></div></div>
+    <div class="menu">
+      <div class="menu-label">메뉴</div>
+      <button data-view="shop" class="active"><span class="bar"></span>상품 관리<span class="count" id="menu-count">0</span></button>
+      <button data-view="form"><span class="bar"></span>상품 등록</button>
+      <button data-view="models"><span class="bar"></span>모델별 판매 현황</button>
+      <button data-view="archive"><span class="bar"></span>아카이브</button>
+      <button data-view="contact"><span class="bar"></span>연락처</button>
     </div>
-
-    <div id="dashboard-screen">
-        <div class="header">
-            <h1>103 SELECTED : MANAGER</h1>
-            <button id="btn-logout" class="logout-btn">LOGOUT</button>
-        </div>
-
-        <div class="tab-menu">
-            <button class="tab-btn active" onclick="switchTab('shop')">SHOP 관리</button>
-            <button class="tab-btn" onclick="switchTab('archive')">ARCHIVE / VIDEO 관리</button>
-            <button class="tab-btn" onclick="switchTab('contact')">CONTACT 관리</button>
-        </div>
-
-        <div id="tab-shop" class="tab-content active">
-            <div class="add-form" id="shop-form-box">
-                <h2>
-                    <span id="shop-form-title">+ 새 상품 등록</span>
-                    <button class="btn-cancel-edit" id="btn-cancel-shop-edit" onclick="cancelEdit('shop')">수정 취소</button>
-                </h2>
-                <div class="form-group"><label>브랜드명 (대소문자 자유롭게 입력 가능)</label><input type="text" id="p-brand" placeholder="예: Helmut Lang"></div>
-                <div class="form-group"><label>상품명</label><input type="text" id="p-name" placeholder="예: 1998 Raw Denim Jacket"></div>
-                
-                <div class="form-group full">
-                    <label style="color:#4CAF50; font-weight:bold;">상품 상세 설명 (엔터 줄바꿈 가능)</label>
-                    <textarea id="p-desc" rows="3" placeholder="상품에 대한 설명, 핏, 특징 등을 자유롭게 적어주세요."></textarea>
-                </div>
-                
-                <div class="form-group full"><label style="color:#FF9800; font-weight:bold;">사이즈 (SIZE)</label><input type="text" id="p-size" placeholder="예: 52, M, L 등"></div>
-                <div class="form-group full">
-                    <label style="color:#FF9800; font-weight:bold;">상세 사이즈 (엔터 줄바꿈 가능) *소비자가 사이즈 클릭 시 보임</label>
-                    <textarea id="p-size-desc" rows="3" placeholder="예:&#13;&#10;Shoulder: 38cm&#13;&#10;Chest: 45cm&#13;&#10;Sleeve: 59cm&#13;&#10;Length: 49cm"></textarea>
-                </div>
-                
-                <div class="form-group"><label>카테고리</label><select id="p-category"><option value="OUTER">OUTER</option><option value="TOP">TOP</option><option value="BOTTOM">BOTTOM</option><option value="SHOES">SHOES</option><option value="ACC">ACC</option></select></div>
-                <div class="form-group"><label>판매 상태</label><select id="p-status"><option value="available">판매중</option><option value="coming">커밍순</option><option value="sold">품절</option></select></div>
-                <div class="form-group"><label>원래 가격</label><input type="text" id="p-price" placeholder="숫자만 입력"></div>
-                <div class="form-group"><label>할인율 (%)</label><input type="number" id="p-discount" placeholder="예: 15 (없으면 비워두세요)"></div>
-                
-                <div class="form-group"><label style="color:#2196F3; font-weight:bold;">NEW 노출 기간 (일)</label><input type="number" id="p-new-days" placeholder="예: 3 (비워두면 일반 상품)"></div>
-                <div class="form-group"><label>구매 링크 (URL)</label><input type="text" id="p-link" placeholder="예: https://fruitsfamily.com/..."></div>
-                
-                <div class="form-group full">
-                    <label id="p-image-label" style="font-weight:bold; color:#e52d27;">📸 상품 사진 (여러 장 업로드 후 ◀ ▶ 버튼으로 순서 변경 / 첫 번째가 썸네일)</label>
-                    <div id="shop-image-preview" class="preview-container"></div>
-                    <input type="file" id="p-image" class="file-input-wrapper" style="margin-top:10px;" accept="image/*" multiple>
-                </div>
-                <button id="btn-add-product" class="submit-btn">상품 업로드</button>
-            </div>
-            <h2>등록된 상품 목록 (▲▼ 버튼으로 리스트 순서도 바꿀 수 있습니다)</h2>
-            <div class="item-list" id="product-list-container"></div>
-        </div>
-
-        <div id="tab-archive" class="tab-content">
-            <div class="add-form" id="archive-form-box">
-                <h2>
-                    <span id="archive-form-title">+ 아카이브 / 비디오 발행</span>
-                    <button class="btn-cancel-edit" id="btn-cancel-archive-edit" onclick="cancelEdit('archive')">수정 취소</button>
-                </h2>
-                <div class="form-group"><label>메뉴 이름 직접 입력</label><input type="text" id="a-category" placeholder="예: LOOKBOOK, VIDEO, FLEA MARKET 등"></div>
-                <div class="form-group"><label>넘버링</label><input type="text" id="a-prefix" placeholder="예: 01."></div>
-                <div class="form-group full"><label>타이틀</label><input type="text" id="a-title" placeholder="주제 입력"></div>
-                
-                <div class="form-group full">
-                    <label style="color:#2196F3; font-weight:bold;">미디어 배치 순서 (사진과 영상을 둘 다 올릴 경우)</label>
-                    <select id="a-media-order">
-                        <option value="video-first">동영상 먼저, 사진 아래</option>
-                        <option value="image-first">사진 먼저, 동영상 아래</option>
-                    </select>
-                </div>
-
-                <div class="form-group full"><label style="color:#e52d27; font-weight:bold;">유튜브 주소 (없으면 비워두세요)</label><input type="text" id="a-youtube" placeholder="예: https://www.youtube.com/watch?v=..."></div>
-                <div class="form-group full"><label>테마 설명 (비워두면 사진/영상만)</label><textarea id="a-desc" rows="3"></textarea></div>
-                <div class="form-group full" style="border: 2px dashed #000; padding: 20px; border-radius: 5px;">
-                    <label style="font-weight:bold; color:#e52d27; font-size:16px;">🎬 미디어 에디터 (사진/영상 자유 배치)</label>
-                    <p style="font-size:13px; color:#666; margin-top:5px; margin-bottom: 15px;">유튜브 주소를 넣고 [영상 추가]를 누르거나, 사진을 첨부하세요. 아래 박스에서 ◀ ▶ 버튼을 눌러 순서를 맘대로 섞을 수 있습니다!</p>
-                    
-                    <div style="display:flex; gap:10px; margin-bottom:15px;">
-                        <input type="text" id="a-youtube-add" placeholder="여기에 유튜브 주소 붙여넣기" style="flex:1;">
-                        <button type="button" onclick="addYoutubeToArchive()" style="padding:10px 20px; background:#e52d27; color:#fff; border:none; font-weight:bold; cursor:pointer;">+ 영상 추가</button>
-                    </div>
-                    
-                    <input type="file" id="a-images" class="file-input-wrapper" style="width: 100%; box-sizing: border-box;" accept="image/*" multiple>
-                    <div id="archive-image-preview" class="preview-container" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 20px;"></div>
-                </div>
-
-                <button id="btn-add-archive" class="submit-btn">콘텐츠 업로드</button>
-            </div>
-            <h2>발행된 아카이브 목록 (▲▼ 버튼으로 순서 변경)</h2>
-            <div class="item-list" id="archive-list-container"></div>
-        </div>
-
-        <div id="tab-contact" class="tab-content">
-            <div class="add-form">
-                <h2>CONTACT 정보 수정</h2>
-                <div class="form-group full"><label>이메일 주소</label><input type="text" id="c-email" placeholder="예: 103selected@gmail.com"></div>
-                <div class="form-group full"><label>인스타그램 프로필 주소</label><input type="text" id="c-insta" placeholder="예: https://instagram.com/103selected"></div>
-                <div class="form-group full"><label>후루츠패밀리 상점 주소</label><input type="text" id="c-fruits" placeholder="예: https://fruitsfamily.com/seller/..."></div>
-                <button id="btn-save-contact" class="submit-btn">연락처 저장 및 사이트 반영</button>
-            </div>
-        </div>
+    <div class="side-foot">
+      <div class="repo-box">GitHub 연결됨<br><b>103selected/103-selected</b></div>
+      <button id="btn-logout" class="btn btn-line btn-sm">로그아웃</button>
     </div>
+  </nav>
 
-    <script>
-        const GITHUB_OWNER = "103selected"; 
-        const GITHUB_REPO = "103-selected"; 
-        let GITHUB_TOKEN = localStorage.getItem('github_token') || "";
-        let dbData = { products: [], archives: [], contact: {} }; let dbSha = ""; 
-        let editingProductId = null; let editingArchiveId = null;
-        let activeShopImages = []; let activeArchiveImages = [];
+  <main>
+    <!-- 상품 관리 -->
+    <section class="view active" id="view-shop">
+      <div class="page-head">
+        <div class="titles"><div class="eyebrow">SHOP</div><h1 class="page-title">상품 관리</h1></div>
+        <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="shop-search" placeholder="브랜드, 상품명, 모델 코드 검색" aria-label="상품 검색"></label>
+        <button class="btn btn-primary" onclick="openNewProduct()">+ 상품 등록</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">전체 상품</div><div class="v" id="st-all">0</div></div>
+        <div class="stat"><div class="k">판매 중</div><div class="v" id="st-available" style="color:#C23A15">0</div></div>
+        <div class="stat"><div class="k">판매 완료</div><div class="v" id="st-sold">0</div></div>
+        <div class="stat"><div class="k">모델 코드 미입력</div><div class="v" id="st-nocode">0</div></div>
+      </div>
+      <div class="card" style="overflow:hidden">
+        <div class="tabbar" role="tablist" aria-label="판매 상태" id="shop-tabs"></div>
+        <div class="bulkbar">
+          <div class="cnt" id="shop-count">0개 상품</div>
+          <div class="hint">체크한 상품을 한 번에 처리해요. 목록 순서는 ▲▼로 바꾸면 사이트 순서에도 반영돼요.</div>
+          <div class="acts">
+            <button class="btn btn-line btn-sm" onclick="bulkStatus('sold')">판매 완료 처리</button>
+            <button class="btn btn-line btn-sm" onclick="bulkStatus('available')">판매 중으로</button>
+            <button class="btn btn-line btn-sm" onclick="bulkStatus('hidden')">숨김</button>
+          </div>
+        </div>
+        <div class="scroll-x">
+          <table class="t" style="min-width:1040px">
+            <thead><tr>
+              <th scope="col" style="width:4%;padding-left:20px"><input type="checkbox" id="check-all" aria-label="전체 선택"></th>
+              <th scope="col" style="width:29%">상품</th>
+              <th scope="col" style="width:11%">모델 코드</th>
+              <th scope="col" style="width:8%">카테고리</th>
+              <th scope="col" style="width:7%">사이즈</th>
+              <th scope="col" style="width:10%" class="num">가격</th>
+              <th scope="col" style="width:9%">상태</th>
+              <th scope="col" style="width:9%">등록일</th>
+              <th scope="col" style="width:13%">관리</th>
+            </tr></thead>
+            <tbody id="product-list-container"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-        document.getElementById('p-price').addEventListener('input', function(e) { let value = e.target.value.replace(/[^0-9]/g, ''); e.target.value = value ? '₩' + parseInt(value).toLocaleString('ko-KR') : ''; });
-        function switchTab(tabName) { document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active')); document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active')); event.target.classList.add('active'); document.getElementById('tab-' + tabName).classList.add('active'); }
-        function b64EncodeUnicode(str) { return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) { return String.fromCharCode('0x' + p1); })); }
-        function b64DecodeUnicode(str) { return decodeURIComponent(atob(str).split('').map(function(c) { return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')); }
+    <!-- 상품 등록·수정 -->
+    <section class="view" id="view-form">
+      <div class="page-head">
+        <div class="titles">
+          <button class="link-btn" style="padding:0;text-decoration:none;font-weight:500;color:var(--sub)" onclick="cancelEdit('shop'); showView('shop')">← 상품 관리</button>
+          <h1 class="page-title" id="shop-form-title">상품 등록</h1>
+          <div class="page-desc" id="shop-form-sub" style="margin-top:4px">새 상품을 등록해요.</div>
+        </div>
+        <button class="btn btn-line" id="btn-cancel-shop-edit" onclick="cancelEdit('shop'); showView('shop')">취소</button>
+        <button id="btn-add-product" class="btn btn-primary">상품 업로드</button>
+      </div>
+      <div class="form-cols" id="shop-form-box">
+        <div class="form-left">
+          <div class="card card-pad">
+            <h2>사진</h2>
+            <div class="sub-note">첫 번째 사진이 대표 이미지예요. ◀ ▶로 순서를 바꿔요.</div>
+            <div id="shop-image-preview" class="preview-container"></div>
+            <div class="file-drop"><label for="p-image" style="display:block;font-weight:600;margin-bottom:8px">+ 사진 추가 (여러 장 가능)</label><input type="file" id="p-image" accept="image/*" multiple></div>
+          </div>
+        </div>
+        <div class="form-right">
+          <div class="card card-pad">
+            <h2>기본 정보</h2>
+            <div class="g2">
+              <div class="field"><label for="p-brand">브랜드</label><input type="text" id="p-brand" placeholder="예: Helmut Lang" list="brand-list"><datalist id="brand-list"></datalist><div class="hint">이미 쓴 브랜드는 목록에서 골라요. 표기가 통일돼요.</div></div>
+              <div class="field"><label for="p-name">상품명</label><input type="text" id="p-name" placeholder="예: 1998 Raw Denim Jacket"></div>
+            </div>
+            <div class="g2">
+              <div class="field"><label for="p-model">모델 코드 <span class="new-tag">NEW</span></label><input type="text" id="p-model" placeholder="예: HL-VWNC" list="modelcode-list"><datalist id="modelcode-list"></datalist><div class="hint">같은 모델이면 같은 코드를 입력해요. 판매 현황이 이 코드로 묶여요.</div></div>
+              <div class="field"><label for="p-category">카테고리</label><select id="p-category"><option value="OUTER">OUTER</option><option value="TOP">TOP</option><option value="BOTTOM">BOTTOM</option><option value="SHOES">SHOES</option><option value="ACC">ACC</option></select></div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <h2>사이즈</h2>
+            <div class="g2"><div class="field"><label for="p-size">사이즈</label><input type="text" id="p-size" placeholder="예: 52, M, L 등"></div><div></div></div>
+            <div class="field"><label for="p-size-desc">상세 실측 <span style="font-weight:400;color:var(--muted)">(소비자가 사이즈를 누르면 보여요)</span></label><textarea id="p-size-desc" rows="4" placeholder="예:&#10;Shoulder: 38cm&#10;Chest: 45cm&#10;Sleeve: 59cm&#10;Length: 49cm"></textarea></div>
+          </div>
+          <div class="card card-pad">
+            <h2>가격 · 상태</h2>
+            <div class="g3">
+              <div class="field"><label for="p-price">가격</label><input type="text" id="p-price" placeholder="숫자만 입력"></div>
+              <div class="field"><label for="p-discount">할인율 (%)</label><input type="number" id="p-discount" placeholder="없으면 비워둬요"></div>
+              <div class="field"><label for="p-status">판매 상태</label><select id="p-status"><option value="available">판매 중</option><option value="coming">커밍순</option><option value="sold">판매 완료</option><option value="hidden">숨김 (사이트에 안 보임)</option></select></div>
+            </div>
+            <div class="g3"><div class="field"><label for="p-new-days">NEW 표시 기간 (일)</label><input type="number" id="p-new-days" placeholder="예: 3"></div><div></div><div></div></div>
+          </div>
+          <div class="card card-pad">
+            <div style="display:flex;align-items:center;gap:4px"><h2>판매 기록</h2><span class="new-tag">NEW</span></div>
+            <div class="sub-note">판매 완료로 바꾸면 입력해요. 모델별 판매 현황과 판매 기간 계산에 쓰여요. 사이트에는 보이지 않아요.</div>
+            <div class="g3">
+              <div class="field"><label for="p-sold-date">판매일</label><input type="date" id="p-sold-date"></div>
+              <div class="field"><label for="p-sold-price">실제 판매가 (원)</label><input type="text" id="p-sold-price" placeholder="할인 반영 금액"></div>
+              <div class="field"><label for="p-sold-channel">판매 채널</label><select id="p-sold-channel"><option value="">선택 안 함</option><option value="fruits">후르츠</option><option value="showroom">쇼룸</option><option value="event">행사</option><option value="etc">기타</option></select></div>
+            </div>
+          </div>
+          <div class="card card-pad">
+            <h2>링크 · 설명</h2>
+            <div class="field"><label for="p-link">후르츠 구매 링크</label><input type="text" id="p-link" placeholder="예: https://fruitsfamily.com/..."></div>
+            <div class="field"><label for="p-desc">상품 설명</label><textarea id="p-desc" rows="5" placeholder="상품에 대한 설명, 핏, 특징 등을 자유롭게 적어주세요."></textarea></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        function getYouTubeVideoId(url) {
-            try {
-                if (!url) return '';
-                let videoId = '';
-                if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split(/[?#]/)[0];
-                else if (url.includes('v=')) videoId = url.split('v=')[1].split(/[&?#]/)[0];
-                else if (url.includes('embed/')) videoId = url.split('embed/')[1].split(/[?#]/)[0];
-                else if (url.includes('shorts/')) videoId = url.split('shorts/')[1].split(/[?#]/)[0];
-                return videoId;
-            } catch(e) { return ''; }
-        }
+    <!-- 모델별 판매 현황 -->
+    <section class="view" id="view-models">
+      <div class="page-head"><div class="titles"><div class="eyebrow">ANALYTICS</div><h1 class="page-title">모델별 판매 현황</h1>
+        <p class="page-desc">같은 모델 코드끼리 묶어서 판매 수, 현재 재고(판매 중), 사이즈 종류를 보여 줘요. 모델 코드가 없는 상품은 "코드 없음"으로 묶여요.</p></div></div>
+      <div class="stats" id="model-stats"></div>
+      <div class="card" style="overflow:hidden">
+        <div class="tabbar"><strong style="font-size:16px;padding:14px 0">집계</strong>
+          <div class="tools"><div class="seg" id="model-seg"><button data-g="brand" class="active">브랜드</button><button data-g="model">모델 코드</button></div></div>
+        </div>
+        <div class="scroll-x">
+          <table class="t" style="min-width:900px">
+            <thead><tr>
+              <th scope="col" style="width:28%;padding-left:20px" id="model-col">브랜드</th>
+              <th scope="col" style="width:9%" class="num">등록</th>
+              <th scope="col" style="width:11%" class="num">재고 (판매 중)</th>
+              <th scope="col" style="width:9%" class="num">판매</th>
+              <th scope="col" style="width:19%">사이즈 종류</th>
+              <th scope="col" style="width:12%" class="num">평균 등록가</th>
+              <th scope="col" style="width:12%" class="num">평균 판매 기간</th>
+            </tr></thead>
+            <tbody id="model-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-        async function fetchDatabase() {
-            try {
-                const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/database.json`, { headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
-                if(!res.ok) throw new Error("인증 실패");
-                const result = await res.json(); dbSha = result.sha; 
-                const parsed = JSON.parse(b64DecodeUnicode(result.content));
-                dbData = Array.isArray(parsed) && parsed.length === 0 ? { products: [], archives: [], contact: {} } : parsed;
-                if(!dbData.products) dbData.products = []; if(!dbData.archives) dbData.archives = []; if(!dbData.contact) dbData.contact = {};
-                
-                document.getElementById('c-email').value = (dbData.contact.email && dbData.contact.email !== "undefined") ? dbData.contact.email : "103selected@gmail.com"; 
-                document.getElementById('c-insta').value = dbData.contact.insta || "https://instagram.com/103selected"; 
-                document.getElementById('c-fruits').value = dbData.contact.fruits || "https://fruitsfamily.com/seller/u1ap/103selected";
-                return true;
-            } catch (e) { return false; }
-        }
+    <!-- 아카이브 -->
+    <section class="view" id="view-archive">
+      <div class="page-head"><div class="titles"><div class="eyebrow">ARCHIVE / VIDEO</div><h1 class="page-title">아카이브</h1></div></div>
+      <div class="card" style="overflow:hidden">
+        <div class="bulkbar"><div class="cnt" id="archive-count">발행된 콘텐츠 0개</div><div class="hint">▲▼로 순서를 바꿔요.</div></div>
+        <div class="scroll-x">
+          <table class="t" style="min-width:760px">
+            <thead><tr><th scope="col" style="width:10%;padding-left:20px">넘버링</th><th scope="col" style="width:18%">메뉴</th><th scope="col" style="width:32%">타이틀</th><th scope="col" style="width:14%">미디어 순서</th><th scope="col" style="width:26%">관리</th></tr></thead>
+            <tbody id="archive-list-container"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card card-pad" id="archive-form-box">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 id="archive-form-title">콘텐츠 등록</h2><button class="btn btn-line btn-sm" id="btn-cancel-archive-edit" style="display:none;margin-left:auto" onclick="cancelEdit('archive')">수정 취소</button></div>
+        <div class="g3">
+          <div class="field"><label for="a-category">메뉴 이름</label><input type="text" id="a-category" placeholder="예: LOOKBOOK, VIDEO, FLEA MARKET"></div>
+          <div class="field"><label for="a-prefix">넘버링</label><input type="text" id="a-prefix" placeholder="예: 01."></div>
+          <div class="field"><label for="a-title">타이틀</label><input type="text" id="a-title" placeholder="주제 입력"></div>
+        </div>
+        <div class="g3">
+          <div class="field"><label for="a-media-order">미디어 배치 순서</label><select id="a-media-order"><option value="video-first">영상 먼저, 사진 아래</option><option value="image-first">사진 먼저, 영상 아래</option></select></div>
+          <div class="field" style="grid-column:span 2"><label for="a-youtube">대표 유튜브 주소</label><input type="text" id="a-youtube" placeholder="https://www.youtube.com/watch?v=... (없으면 비워둬요)"></div>
+        </div>
+        <div class="field"><label for="a-desc">테마 설명</label><textarea id="a-desc" rows="3" placeholder="비워두면 사진·영상만 보여요"></textarea></div>
+        <div class="field">
+          <label>미디어 에디터</label>
+          <div class="sub-note">유튜브 주소를 넣고 영상 추가를 누르거나 사진을 첨부해요. ◀ ▶로 순서를 섞을 수 있어요.</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="a-youtube-add" placeholder="여기에 유튜브 주소 붙여넣기" style="flex:1 1 260px;height:44px;border:1px solid #DADAD6;border-radius:10px;padding:0 14px;font-size:14px"><button type="button" class="btn btn-line" onclick="addYoutubeToArchive()">+ 영상 추가</button></div>
+          <div class="file-drop"><label for="a-images" style="display:block;font-weight:600;margin-bottom:8px">+ 사진 추가 (여러 장 가능)</label><input type="file" id="a-images" accept="image/*" multiple></div>
+          <div id="archive-image-preview" class="preview-container" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+        </div>
+        <div class="form-foot"><button id="btn-add-archive" class="btn btn-primary">콘텐츠 업로드</button></div>
+      </div>
+    </section>
 
-        async function saveDatabase() {
-            const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/database.json`, {
-                method: 'PUT', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: "Update DB", content: b64EncodeUnicode(JSON.stringify(dbData, null, 2)), sha: dbSha })
-            });
-            const result = await res.json(); dbSha = result.content.sha; 
-        }
+    <!-- 연락처 -->
+    <section class="view" id="view-contact">
+      <div class="page-head"><div class="titles"><div class="eyebrow">CONTACT</div><h1 class="page-title">연락처</h1><p class="page-desc">사이트 CONTACT 메뉴에 보이는 정보예요.</p></div></div>
+      <div class="card card-pad" style="max-width:760px">
+        <div class="field"><label for="c-email">이메일 주소</label><input type="text" id="c-email" placeholder="예: 103selected@gmail.com"></div>
+        <div class="field"><label for="c-insta">인스타그램 프로필 주소</label><input type="text" id="c-insta" placeholder="예: https://instagram.com/103selected"></div>
+        <div class="field"><label for="c-fruits">후르츠패밀리 상점 주소</label><input type="text" id="c-fruits" placeholder="예: https://fruitsfamily.com/seller/..."></div>
+        <div class="form-foot"><button id="btn-save-contact" class="btn btn-primary">연락처 저장 및 사이트 반영</button></div>
+      </div>
+    </section>
+  </main>
+</div>
 
-        async function uploadImage(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = async (e) => {
-                    const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/images/${Date.now()}_${file.name}`, {
-                        method: 'PUT', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ message: `Upload image`, content: e.target.result.split(',')[1] })
-                    });
-                    const data = await res.json(); resolve(data.content.download_url);
-                };
-                reader.readAsDataURL(file);
-            });
-        }
+<script>
+const GITHUB_OWNER = "103selected";
+const GITHUB_REPO = "103-selected";
+let GITHUB_TOKEN = localStorage.getItem('github_token') || "";
+let dbData = { products: [], archives: [], contact: {} }; let dbSha = "";
+let editingProductId = null; let editingArchiveId = null;
+let activeShopImages = []; let activeArchiveImages = [];
+let shopTab = 'all'; let modelGroup = 'brand';
+const STATUS_LABEL = { available: '판매 중', coming: '커밍순', sold: '판매 완료', hidden: '숨김' };
+const CHANNEL_LABEL = { fruits: '후르츠', showroom: '쇼룸', event: '행사', etc: '기타' };
 
-        document.getElementById('btn-login').addEventListener('click', async () => {
-            const token = document.getElementById('github-token').value.trim();
-            if(!token) return alert("암호를 입력해주세요."); GITHUB_TOKEN = token;
-            if(await fetchDatabase()) { localStorage.setItem('github_token', token); document.getElementById('login-screen').style.display = 'none'; document.getElementById('dashboard-screen').style.display = 'block'; renderLists(); } 
-            else { alert("인증 실패!"); GITHUB_TOKEN = ""; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function priceNum(p) { const n = parseInt(String(p || '').replace(/[^0-9]/g, ''), 10); return isNaN(n) ? 0 : n; }
+function fmtDate(ms) { if (!ms) return ''; const d = new Date(Number(ms)); return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+['p-price', 'p-sold-price'].forEach(id => document.getElementById(id).addEventListener('input', function (e) { let value = e.target.value.replace(/[^0-9]/g, ''); e.target.value = value ? '₩' + parseInt(value).toLocaleString('ko-KR') : ''; }));
+function b64EncodeUnicode(str) { return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (match, p1) { return String.fromCharCode('0x' + p1); })); }
+function b64DecodeUnicode(str) { return decodeURIComponent(atob(str).split('').map(function (c) { return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2); }).join('')); }
+
+function getYouTubeVideoId(url) {
+  try {
+    if (!url) return '';
+    let videoId = '';
+    if (url.includes('youtu.be/')) videoId = url.split('youtu.be/')[1].split(/[?#]/)[0];
+    else if (url.includes('v=')) videoId = url.split('v=')[1].split(/[&?#]/)[0];
+    else if (url.includes('embed/')) videoId = url.split('embed/')[1].split(/[?#]/)[0];
+    else if (url.includes('shorts/')) videoId = url.split('shorts/')[1].split(/[?#]/)[0];
+    return videoId;
+  } catch (e) { return ''; }
+}
+
+/* 화면 전환 */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'models') renderModels();
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.menu button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.view === 'form') { openNewProduct(); return; }
+  showView(b.dataset.view);
+}));
+window.openNewProduct = () => { cancelEdit('shop'); showView('form'); };
+
+/* GitHub 연동 (기존 방식 유지) */
+async function fetchDatabase() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/database.json`, { headers: { 'Authorization': `token ${GITHUB_TOKEN}` } });
+    if (!res.ok) throw new Error("인증 실패");
+    const result = await res.json(); dbSha = result.sha;
+    const parsed = JSON.parse(b64DecodeUnicode(result.content));
+    dbData = Array.isArray(parsed) && parsed.length === 0 ? { products: [], archives: [], contact: {} } : parsed;
+    if (!dbData.products) dbData.products = []; if (!dbData.archives) dbData.archives = []; if (!dbData.contact) dbData.contact = {};
+    document.getElementById('c-email').value = (dbData.contact.email && dbData.contact.email !== "undefined") ? dbData.contact.email : "103selected@gmail.com";
+    document.getElementById('c-insta').value = dbData.contact.insta || "https://instagram.com/103selected";
+    document.getElementById('c-fruits').value = dbData.contact.fruits || "https://fruitsfamily.com/seller/u1ap/103selected";
+    return true;
+  } catch (e) { return false; }
+}
+
+async function saveDatabase() {
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/database.json`, {
+    method: 'PUT', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: "Update DB", content: b64EncodeUnicode(JSON.stringify(dbData, null, 2)), sha: dbSha })
+  });
+  const result = await res.json();
+  if (!res.ok || !result.content) throw new Error(result.message || '저장 실패');
+  dbSha = result.content.sha;
+}
+
+async function uploadImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/images/${Date.now()}_${file.name}`, {
+          method: 'PUT', headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Upload image`, content: e.target.result.split(',')[1] })
         });
+        const data = await res.json(); resolve(data.content.download_url);
+      } catch (err) { reject(err); }
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
-        if(GITHUB_TOKEN) { fetchDatabase().then(success => { if(success) { document.getElementById('login-screen').style.display = 'none'; document.getElementById('dashboard-screen').style.display = 'block'; renderLists(); } else { localStorage.removeItem('github_token'); } }); }
-        document.getElementById('btn-logout').addEventListener('click', () => { localStorage.removeItem('github_token'); location.reload(); });
+function enterDashboard() { document.getElementById('login-screen').style.display = 'none'; document.getElementById('dashboard-screen').style.display = 'flex'; renderLists(); }
+document.getElementById('btn-login').addEventListener('click', async () => {
+  const token = document.getElementById('github-token').value.trim();
+  if (!token) return alert("암호를 입력해주세요."); GITHUB_TOKEN = token;
+  if (await fetchDatabase()) { localStorage.setItem('github_token', token); enterDashboard(); }
+  else { alert("인증 실패!"); GITHUB_TOKEN = ""; }
+});
+if (GITHUB_TOKEN) { fetchDatabase().then(success => { if (success) enterDashboard(); else localStorage.removeItem('github_token'); }); }
+document.getElementById('btn-logout').addEventListener('click', () => { localStorage.removeItem('github_token'); location.reload(); });
 
-        function renderShopImagesPreview() {
-            const box = document.getElementById('shop-image-preview'); box.innerHTML = '';
-            activeShopImages.forEach((url, i) => {
-                let badge = i === 0 ? `<div class="thumb-badge" style="background:#000;">★ MAIN</div>` : '';
-                box.innerHTML += `<div class="preview-box">${badge}<img src="${url}"><div class="preview-actions"><button type="button" onclick="moveShopImage(${i}, -1)">◀</button><button type="button" onclick="moveShopImage(${i}, 1)">▶</button><button type="button" onclick="removeShopImage(${i})">X</button></div></div>`;
-            });
-        }
-        window.moveShopImage = (i, dir) => { if (i + dir < 0 || i + dir >= activeShopImages.length) return; const temp = activeShopImages[i]; activeShopImages[i] = activeShopImages[i + dir]; activeShopImages[i + dir] = temp; renderShopImagesPreview(); };
-        window.removeShopImage = (i) => { activeShopImages.splice(i, 1); renderShopImagesPreview(); };
+/* 사진 미리보기 */
+function renderShopImagesPreview() {
+  const box = document.getElementById('shop-image-preview');
+  box.innerHTML = activeShopImages.map((url, i) => `<div class="preview-box${i === 0 ? ' main' : ''}">${i === 0 ? '<div class="thumb-badge" style="background:#111">대표</div>' : ''}<img src="${esc(url)}" alt=""><div class="preview-actions"><button type="button" onclick="moveShopImage(${i}, -1)" aria-label="앞으로">◀</button><button type="button" onclick="moveShopImage(${i}, 1)" aria-label="뒤로">▶</button><button type="button" onclick="removeShopImage(${i})" aria-label="삭제">×</button></div></div>`).join('');
+}
+window.moveShopImage = (i, dir) => { if (i + dir < 0 || i + dir >= activeShopImages.length) return; const temp = activeShopImages[i]; activeShopImages[i] = activeShopImages[i + dir]; activeShopImages[i + dir] = temp; renderShopImagesPreview(); };
+window.removeShopImage = (i) => { activeShopImages.splice(i, 1); renderShopImagesPreview(); };
 
-        window.addYoutubeToArchive = () => {
-            const url = document.getElementById('a-youtube-add').value.trim();
-            if (!url) return alert("유튜브 주소를 입력해주세요.");
-            activeArchiveImages.push(url); 
-            document.getElementById('a-youtube-add').value = '';
-            renderArchiveImagesPreview();
-        };
+window.addYoutubeToArchive = () => {
+  const url = document.getElementById('a-youtube-add').value.trim();
+  if (!url) return alert("유튜브 주소를 입력해주세요.");
+  activeArchiveImages.push(url);
+  document.getElementById('a-youtube-add').value = '';
+  renderArchiveImagesPreview();
+};
+function renderArchiveImagesPreview() {
+  const box = document.getElementById('archive-image-preview');
+  box.innerHTML = activeArchiveImages.map((url, i) => {
+    const vid = getYouTubeVideoId(url);
+    const displayUrl = vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : url;
+    const badge = vid ? `<div class="thumb-badge" style="background:#C23A15">영상</div>` : `<div class="thumb-badge" style="background:#111">사진</div>`;
+    return `<div class="preview-box">${badge}<img src="${esc(displayUrl)}" alt=""><div class="preview-actions"><button type="button" onclick="moveArchiveImage(${i}, -1)" aria-label="앞으로">◀</button><button type="button" onclick="moveArchiveImage(${i}, 1)" aria-label="뒤로">▶</button><button type="button" onclick="removeArchiveImage(${i})" aria-label="삭제">×</button></div></div>`;
+  }).join('');
+}
+window.moveArchiveImage = (i, dir) => { if (i + dir < 0 || i + dir >= activeArchiveImages.length) return; const temp = activeArchiveImages[i]; activeArchiveImages[i] = activeArchiveImages[i + dir]; activeArchiveImages[i + dir] = temp; renderArchiveImagesPreview(); };
+window.removeArchiveImage = (i) => { activeArchiveImages.splice(i, 1); renderArchiveImagesPreview(); };
 
-        function renderArchiveImagesPreview() {
-            const box = document.getElementById('archive-image-preview'); box.innerHTML = '';
-            activeArchiveImages.forEach((url, i) => {
-                let vid = getYouTubeVideoId(url);
-                let displayUrl = vid ? `https://img.youtube.com/vi/${vid}/hqdefault.jpg` : url;
-                let badge = vid ? `<div class="thumb-badge" style="background:#e52d27;">▶ VIDEO</div>` : `<div class="thumb-badge" style="background:#000;">PHOTO</div>`;
-                
-                box.innerHTML += `<div class="preview-box">${badge}<img src="${displayUrl}"><div class="preview-actions"><button type="button" onclick="moveArchiveImage(${i}, -1)">◀</button><button type="button" onclick="moveArchiveImage(${i}, 1)">▶</button><button type="button" onclick="removeArchiveImage(${i})">X</button></div></div>`;
-            });
-        }
-        window.moveArchiveImage = (i, dir) => { if (i + dir < 0 || i + dir >= activeArchiveImages.length) return; const temp = activeArchiveImages[i]; activeArchiveImages[i] = activeArchiveImages[i + dir]; activeArchiveImages[i + dir] = temp; renderArchiveImagesPreview(); };
-        window.removeArchiveImage = (i) => { activeArchiveImages.splice(i, 1); renderArchiveImagesPreview(); };
+/* 상품 저장 */
+function readSoldFields(target) {
+  target.modelCode = document.getElementById('p-model').value.trim().toUpperCase();
+  target.soldDate = document.getElementById('p-sold-date').value;
+  target.soldPrice = document.getElementById('p-sold-price').value;
+  target.soldChannel = document.getElementById('p-sold-channel').value;
+  if (target.status === 'sold' && !target.soldDate) target.soldDate = todayStr();
+}
+document.getElementById('btn-add-product').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const brand = document.getElementById('p-brand').value.trim() || 'UNKNOWN';
+  const name = document.getElementById('p-name').value;
+  const desc = document.getElementById('p-desc').value;
+  const size = document.getElementById('p-size').value;
+  const sizeDesc = document.getElementById('p-size-desc').value;
+  const price = document.getElementById('p-price').value;
+  const buyLink = document.getElementById('p-link').value;
+  const newDays = document.getElementById('p-new-days').value;
+  const fileInput = document.getElementById('p-image');
+  if (!name || !price) return alert("상품명과 가격을 입력해주세요.");
+  btn.disabled = true; btn.innerText = editingProductId ? "수정 저장 중..." : "업로드 중...";
+  try {
+    let newUrls = []; for (let i = 0; i < fileInput.files.length; i++) newUrls.push(await uploadImage(fileInput.files[i]));
+    let finalImages = [...activeShopImages, ...newUrls];
+    if (editingProductId) {
+      const t = dbData.products.find(x => x.id === editingProductId);
+      t.brand = brand; t.name = name; t.desc = desc; t.size = size; t.sizeDesc = sizeDesc;
+      t.category = document.getElementById('p-category').value; t.price = price; t.discount = document.getElementById('p-discount').value; t.buyLink = buyLink; t.newDays = newDays; t.status = document.getElementById('p-status').value;
+      readSoldFields(t);
+      t.images = finalImages; await saveDatabase(); alert("상품 수정 완료!");
+    } else {
+      const item = { id: Date.now().toString(), brand, name, desc, size, sizeDesc, category: document.getElementById('p-category').value, price, discount: document.getElementById('p-discount').value, buyLink, newDays, status: document.getElementById('p-status').value, images: finalImages, createdAt: Date.now() };
+      readSoldFields(item);
+      dbData.products.unshift(item);
+      await saveDatabase(); alert("새 상품 업로드 완료!");
+    }
+    cancelEdit('shop'); renderLists(); showView('shop');
+  } catch (err) { alert("오류 발생: " + err.message); console.error(err); } finally { btn.disabled = false; btn.innerText = editingProductId ? "수정 내용 저장" : "상품 업로드"; }
+});
 
-        document.getElementById('btn-add-product').addEventListener('click', async (e) => {
-            const btn = e.target; 
-            const brand = document.getElementById('p-brand').value.trim() || 'UNKNOWN'; 
-            const name = document.getElementById('p-name').value; 
-            const desc = document.getElementById('p-desc').value;
-            // 컨디션은 삭제됨
-            const size = document.getElementById('p-size').value; 
-            const sizeDesc = document.getElementById('p-size-desc').value;
-            const price = document.getElementById('p-price').value; 
-            const buyLink = document.getElementById('p-link').value; 
-            const newDays = document.getElementById('p-new-days').value; 
-            const fileInput = document.getElementById('p-image');
+document.getElementById('btn-add-archive').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; const category = document.getElementById('a-category').value.toUpperCase().trim() || 'LOOKBOOK'; const title = document.getElementById('a-title').value; const youtube = document.getElementById('a-youtube').value; const mediaOrder = document.getElementById('a-media-order').value; const fileInput = document.getElementById('a-images');
+  if (!title) return alert("타이틀은 필수입니다."); btn.disabled = true; btn.innerText = editingArchiveId ? "수정 저장 중..." : `업로드 중...`;
+  try {
+    let newUrls = []; for (let i = 0; i < fileInput.files.length; i++) newUrls.push(await uploadImage(fileInput.files[i]));
+    let finalImages = [...activeArchiveImages, ...newUrls];
+    if (editingArchiveId) {
+      const t = dbData.archives.find(x => x.id === editingArchiveId); t.category = category; t.prefix = document.getElementById('a-prefix').value; t.title = title; t.desc = document.getElementById('a-desc').value; t.youtube = youtube; t.mediaOrder = mediaOrder;
+      t.images = finalImages; await saveDatabase(); alert("콘텐츠 수정 완료!"); cancelEdit('archive');
+    } else {
+      dbData.archives.unshift({ id: Date.now().toString(), category, prefix: document.getElementById('a-prefix').value, title, desc: document.getElementById('a-desc').value, youtube, mediaOrder, images: finalImages, createdAt: Date.now() }); await saveDatabase(); alert("콘텐츠 발행 완료!"); cancelEdit('archive');
+    }
+    renderLists();
+  } catch (err) { alert("오류 발생: " + err.message); } finally { btn.disabled = false; btn.innerText = editingArchiveId ? "수정 내용 저장" : "콘텐츠 업로드"; }
+});
 
-            if(!name || !price) return alert("상품명과 가격을 입력해주세요."); btn.disabled = true; btn.innerText = editingProductId ? "수정 저장 중... ⏳" : "업로드 중... ⏳";
-            try {
-                let newUrls = []; for(let i=0; i < fileInput.files.length; i++) newUrls.push(await uploadImage(fileInput.files[i]));
-                let finalImages = [...activeShopImages, ...newUrls]; 
+document.getElementById('btn-save-contact').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; btn.disabled = true; btn.innerText = "저장 중...";
+  try { dbData.contact = { email: document.getElementById('c-email').value, insta: document.getElementById('c-insta').value, fruits: document.getElementById('c-fruits').value }; await saveDatabase(); alert("CONTACT 정보 변경 완료!"); } catch (err) { alert("오류 발생: " + err.message); } finally { btn.disabled = false; btn.innerText = "연락처 저장 및 사이트 반영"; }
+});
 
-                if (editingProductId) {
-                    const targetItem = dbData.products.find(x => x.id === editingProductId);
-                    targetItem.brand = brand; targetItem.name = name; targetItem.desc = desc; 
-                    targetItem.size = size; targetItem.sizeDesc = sizeDesc; 
-                    targetItem.category = document.getElementById('p-category').value; targetItem.price = price; targetItem.discount = document.getElementById('p-discount').value; targetItem.buyLink = buyLink; targetItem.newDays = newDays; targetItem.status = document.getElementById('p-status').value; 
-                    targetItem.images = finalImages; await saveDatabase(); alert("상품 수정 완료!"); cancelEdit('shop'); 
-                } else {
-                    dbData.products.unshift({ 
-                        id: Date.now().toString(), brand: brand, name: name, desc: desc, 
-                        size: size, sizeDesc: sizeDesc,
-                        category: document.getElementById('p-category').value, price: price, discount: document.getElementById('p-discount').value, buyLink: buyLink, newDays: newDays, status: document.getElementById('p-status').value, images: finalImages, createdAt: Date.now() 
-                    });
-                    await saveDatabase(); alert("새 상품 업로드 완료!"); cancelEdit('shop');
-                }
-                renderLists();
-            } catch(err) { alert("오류 발생"); console.error(err); } finally { btn.disabled = false; btn.innerText = editingProductId ? "수정 내용 저장" : "상품 업로드"; }
-        });
+/* 수정·취소 */
+window.editItem = (id, type) => {
+  if (type === 'shop') {
+    const item = dbData.products.find(x => x.id === id); if (!item) return; editingProductId = id;
+    const v = (k, val) => document.getElementById(k).value = val;
+    v('p-brand', item.brand || ''); v('p-name', item.name || ''); v('p-desc', item.desc || ''); v('p-size', item.size || ''); v('p-size-desc', item.sizeDesc || '');
+    v('p-category', item.category || 'OUTER'); v('p-status', item.status || 'available'); v('p-price', item.price || ''); v('p-discount', item.discount || ''); v('p-link', item.buyLink || ''); v('p-new-days', item.newDays || '');
+    v('p-model', item.modelCode || ''); v('p-sold-date', item.soldDate || ''); v('p-sold-price', item.soldPrice || ''); v('p-sold-channel', item.soldChannel || '');
+    document.getElementById('p-image').value = '';
+    activeShopImages = [...(item.images || [])]; renderShopImagesPreview();
+    document.getElementById('shop-form-title').innerText = '상품 수정';
+    document.getElementById('shop-form-sub').innerText = `${item.brand} · ${item.name}`;
+    document.getElementById('btn-add-product').innerText = "수정 내용 저장";
+    showView('form');
+  } else if (type === 'archive') {
+    const item = dbData.archives.find(x => x.id === id); if (!item) return; editingArchiveId = id;
+    document.getElementById('a-category').value = item.category || ''; document.getElementById('a-prefix').value = item.prefix || ''; document.getElementById('a-title').value = item.title || ''; document.getElementById('a-youtube').value = item.youtube || ''; document.getElementById('a-media-order').value = item.mediaOrder || 'video-first'; document.getElementById('a-desc').value = item.desc || '';
+    activeArchiveImages = [...(item.images || [])];
+    if (item.youtube && item.youtube.trim() !== '') { activeArchiveImages.unshift(item.youtube); }
+    renderArchiveImagesPreview();
+    document.getElementById('archive-form-title').innerText = `수정 중: ${item.title}`; document.getElementById('btn-add-archive').innerText = "수정 내용 저장"; document.getElementById('btn-cancel-archive-edit').style.display = "inline-flex";
+    document.getElementById('archive-form-box').scrollIntoView({ behavior: 'smooth' });
+  }
+};
 
-        document.getElementById('btn-add-archive').addEventListener('click', async (e) => {
-            const btn = e.target; const category = document.getElementById('a-category').value.toUpperCase().trim() || 'LOOKBOOK'; const title = document.getElementById('a-title').value; const youtube = document.getElementById('a-youtube').value; const mediaOrder = document.getElementById('a-media-order').value; const fileInput = document.getElementById('a-images');
-            if(!title) return alert("타이틀은 필수입니다."); btn.disabled = true; btn.innerText = editingArchiveId ? "수정 저장 중... ⏳" : `업로드 중... ⏳`;
-            try {
-                let newUrls = []; for(let i=0; i < fileInput.files.length; i++) newUrls.push(await uploadImage(fileInput.files[i]));
-                let finalImages = [...activeArchiveImages, ...newUrls];
+window.cancelEdit = (type) => {
+  if (type === 'shop') {
+    editingProductId = null; activeShopImages = []; renderShopImagesPreview();
+    document.querySelectorAll('#shop-form-box input, #shop-form-box textarea').forEach(el => el.value = '');
+    document.getElementById('p-category').value = 'OUTER'; document.getElementById('p-status').value = 'available'; document.getElementById('p-sold-channel').value = '';
+    document.getElementById('shop-form-title').innerText = "상품 등록"; document.getElementById('shop-form-sub').innerText = '새 상품을 등록해요.';
+    document.getElementById('btn-add-product').innerText = "상품 업로드";
+  }
+  if (type === 'archive') {
+    editingArchiveId = null; activeArchiveImages = []; renderArchiveImagesPreview();
+    document.querySelectorAll('#archive-form-box input, #archive-form-box textarea').forEach(el => el.value = '');
+    document.getElementById('archive-form-title').innerText = "콘텐츠 등록"; document.getElementById('btn-add-archive').innerText = "콘텐츠 업로드"; document.getElementById('btn-cancel-archive-edit').style.display = "none";
+  }
+};
 
-                if (editingArchiveId) {
-                    const targetItem = dbData.archives.find(x => x.id === editingArchiveId); targetItem.category = category; targetItem.prefix = document.getElementById('a-prefix').value; targetItem.title = title; targetItem.desc = document.getElementById('a-desc').value; targetItem.youtube = youtube; targetItem.mediaOrder = mediaOrder;
-                    targetItem.images = finalImages; await saveDatabase(); alert("콘텐츠 수정 완료!"); cancelEdit('archive');
-                } else {
-                    dbData.archives.unshift({ id: Date.now().toString(), category: category, prefix: document.getElementById('a-prefix').value, title: title, desc: document.getElementById('a-desc').value, youtube: youtube, mediaOrder: mediaOrder, images: finalImages, createdAt: Date.now() }); await saveDatabase(); alert("콘텐츠 발행 완료!"); cancelEdit('archive');
-                }
-                renderLists();
-            } catch(err) { alert("오류 발생"); } finally { btn.disabled = false; btn.innerText = editingArchiveId ? "수정 내용 저장" : "콘텐츠 업로드"; }
-        });
+window.moveItem = async (type, id, direction) => {
+  const arr = dbData[type]; const index = arr.findIndex(x => x.id === id); if (index < 0) return;
+  const newIndex = index + direction; if (newIndex < 0 || newIndex >= arr.length) return;
+  const temp = arr[index]; arr[index] = arr[newIndex]; arr[newIndex] = temp;
+  try { await saveDatabase(); } catch (err) { alert("오류 발생: " + err.message); }
+  renderLists();
+};
+window.deleteItem = async (type, id) => { if (confirm("삭제하시겠습니까?")) { dbData[type] = dbData[type].filter(x => x.id !== id); try { await saveDatabase(); } catch (err) { alert("오류 발생: " + err.message); } renderLists(); } };
 
-        document.getElementById('btn-save-contact').addEventListener('click', async (e) => {
-            const btn = e.target; btn.disabled = true; btn.innerText = "저장 중... ⏳";
-            try { dbData.contact = { email: document.getElementById('c-email').value, insta: document.getElementById('c-insta').value, fruits: document.getElementById('c-fruits').value }; await saveDatabase(); alert("CONTACT 정보 변경 완료!"); } catch(err) { alert("오류 발생"); } finally { btn.disabled = false; btn.innerText = "연락처 저장 및 사이트 반영"; }
-        });
+/* 일괄 처리 */
+window.bulkStatus = async (status) => {
+  const ids = [...document.querySelectorAll('.row-check:checked')].map(c => c.value);
+  if (!ids.length) return alert('먼저 상품을 체크해 주세요.');
+  if (!confirm(`${ids.length}개 상품을 "${STATUS_LABEL[status]}"(으)로 바꿀까요?`)) return;
+  dbData.products.forEach(p => { if (ids.includes(p.id)) { p.status = status; if (status === 'sold' && !p.soldDate) p.soldDate = todayStr(); } });
+  try { await saveDatabase(); alert('변경 완료!'); } catch (err) { alert("오류 발생: " + err.message); }
+  renderLists();
+};
+document.getElementById('check-all').addEventListener('change', e => document.querySelectorAll('.row-check').forEach(c => c.checked = e.target.checked));
+document.getElementById('shop-search').addEventListener('input', renderProducts);
 
-        window.editItem = (id, type) => {
-            if (type === 'shop') {
-                const item = dbData.products.find(x => x.id === id); if(!item) return; editingProductId = id; 
-                document.getElementById('p-brand').value = item.brand || ''; document.getElementById('p-name').value = item.name || ''; document.getElementById('p-desc').value = item.desc || ''; 
-                document.getElementById('p-size').value = item.size || ''; document.getElementById('p-size-desc').value = item.sizeDesc || ''; 
-                document.getElementById('p-category').value = item.category || 'OUTER'; document.getElementById('p-status').value = item.status || 'available'; document.getElementById('p-price').value = item.price || ''; document.getElementById('p-discount').value = item.discount || ''; document.getElementById('p-link').value = item.buyLink || ''; document.getElementById('p-new-days').value = item.newDays || '';
-                activeShopImages = [...(item.images || [])]; renderShopImagesPreview(); 
-                document.getElementById('shop-form-box').style.border = '2px solid #000'; document.getElementById('shop-form-title').innerText = `✏️ 수정 중: ${item.name}`; document.getElementById('btn-add-product').innerText = "수정 내용 저장"; document.getElementById('btn-add-product').style.backgroundColor = "#ffeb3b"; document.getElementById('btn-add-product').style.color = "#000"; document.getElementById('btn-cancel-shop-edit').style.display = "block"; 
-            } else if (type === 'archive') {
-                const item = dbData.archives.find(x => x.id === id); if(!item) return; editingArchiveId = id;
-                document.getElementById('a-category').value = item.category || ''; document.getElementById('a-prefix').value = item.prefix || ''; document.getElementById('a-title').value = item.title || ''; document.getElementById('a-youtube').value = item.youtube || ''; document.getElementById('a-media-order').value = item.mediaOrder || 'video-first'; document.getElementById('a-desc').value = item.desc || '';
-                
-                activeArchiveImages = [...(item.images || [])];
-                if (item.youtube && item.youtube.trim() !== '') { activeArchiveImages.unshift(item.youtube); }
-                renderArchiveImagesPreview();
-                
-                document.getElementById('archive-form-box').style.border = '2px solid #000'; document.getElementById('archive-form-title').innerText = `✏️ 수정 중: ${item.title}`; document.getElementById('btn-add-archive').innerText = "수정 내용 저장"; document.getElementById('btn-add-archive').style.backgroundColor = "#ffeb3b"; document.getElementById('btn-add-archive').style.color = "#000"; document.getElementById('btn-cancel-archive-edit').style.display = "block";
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' }); 
-        };
+/* 목록 그리기 */
+function renderTabs() {
+  const ps = dbData.products;
+  const defs = [['all', '전체'], ['available', '판매 중'], ['coming', '커밍순'], ['sold', '판매 완료'], ['hidden', '숨김']];
+  const cnt = k => k === 'all' ? ps.length : ps.filter(p => (p.status || 'available') === k).length;
+  document.getElementById('shop-tabs').innerHTML = defs.map(([k, l]) => `<button class="tab${k === shopTab ? ' active' : ''}" role="tab" aria-selected="${k === shopTab}" onclick="setShopTab('${k}')">${l}<span>${cnt(k)}</span></button>`).join('')
+    + `<div class="tools"><label for="cat-filter">카테고리</label><select id="cat-filter" onchange="renderProducts()"><option value="">전체</option><option>OUTER</option><option>TOP</option><option>BOTTOM</option><option>SHOES</option><option>ACC</option></select></div>`;
+}
+window.setShopTab = (k) => { const cat = document.getElementById('cat-filter').value; shopTab = k; renderTabs(); document.getElementById('cat-filter').value = cat; renderProducts(); };
 
-        window.cancelEdit = (type) => {
-            if (type === 'shop') { editingProductId = null; activeShopImages = []; renderShopImagesPreview(); document.querySelectorAll('#tab-shop input, #tab-shop textarea').forEach(el => el.value = ''); document.getElementById('shop-form-box').style.border = 'none'; document.getElementById('shop-form-title').innerText = "+ 새 상품 등록"; document.getElementById('btn-add-product').innerText = "상품 업로드"; document.getElementById('btn-add-product').style.backgroundColor = "#000"; document.getElementById('btn-add-product').style.color = "#fff"; document.getElementById('btn-cancel-shop-edit').style.display = "none"; }
-            if (type === 'archive') { editingArchiveId = null; activeArchiveImages = []; renderArchiveImagesPreview(); document.querySelectorAll('#tab-archive input, #tab-archive textarea').forEach(el => el.value = ''); document.getElementById('archive-form-box').style.border = 'none'; document.getElementById('archive-form-title').innerText = "+ 아카이브 / 비디오 발행"; document.getElementById('btn-add-archive').innerText = "콘텐츠 업로드"; document.getElementById('btn-add-archive').style.backgroundColor = "#000"; document.getElementById('btn-add-archive').style.color = "#fff"; document.getElementById('btn-cancel-archive-edit').style.display = "none"; }
-        };
+function renderProducts() {
+  const q = document.getElementById('shop-search').value.trim().toLowerCase();
+  const cat = (document.getElementById('cat-filter') || {}).value || '';
+  const rows = dbData.products.filter(p => (shopTab === 'all' || (p.status || 'available') === shopTab) && (!cat || p.category === cat) && (!q || [p.brand, p.name, p.modelCode].join(' ').toLowerCase().includes(q)));
+  document.getElementById('shop-count').innerText = `${rows.length}개 상품`;
+  document.getElementById('check-all').checked = false;
+  const body = document.getElementById('product-list-container');
+  if (!rows.length) { body.innerHTML = `<tr><td colspan="9" class="empty">조건에 맞는 상품이 없어요.</td></tr>`; return; }
+  body.innerHTML = rows.map(item => {
+    const st = item.status || 'available';
+    const img = item.images && item.images.length ? item.images[0] : '';
+    const code = item.modelCode ? `<span class="code">${esc(item.modelCode)}</span>` : `<span class="code-empty">미입력</span>`;
+    return `<tr>
+      <td style="padding-left:20px"><input type="checkbox" class="row-check" value="${esc(item.id)}" aria-label="${esc(item.name)} 선택"></td>
+      <td><div class="prod"><img src="${esc(img)}" alt=""><div><div class="n">${esc(item.name)}</div><div class="b">${esc(item.brand)} · 사진 ${(item.images || []).length}장</div></div></div></td>
+      <td>${code}</td>
+      <td style="font:500 13px Inter,sans-serif;color:#3A3A37">${esc(item.category)}</td>
+      <td style="font:500 13px Inter,sans-serif">${esc(item.size)}</td>
+      <td class="num" style="font-weight:600">${esc(item.price)}${item.discount ? `<div style="font-size:12px;color:var(--accent-ink)">-${esc(item.discount)}%</div>` : ''}</td>
+      <td><span class="chip chip-${esc(st)}">${STATUS_LABEL[st] || esc(st)}</span></td>
+      <td style="font:400 13px Inter,sans-serif;color:var(--sub)">${fmtDate(item.createdAt)}</td>
+      <td><div class="row-acts"><button class="icon-btn" onclick="moveItem('products', '${esc(item.id)}', -1)" aria-label="위로">▲</button><button class="icon-btn" onclick="moveItem('products', '${esc(item.id)}', 1)" aria-label="아래로">▼</button><button class="link-btn" onclick="editItem('${esc(item.id)}', 'shop')">수정</button><button class="link-btn danger" onclick="deleteItem('products', '${esc(item.id)}')">삭제</button></div></td>
+    </tr>`;
+  }).join('');
+}
 
-        window.moveItem = async (type, id, direction) => {
-            const arr = dbData[type]; const index = arr.findIndex(x => x.id === id); if (index < 0) return;
-            const newIndex = index + direction; if (newIndex < 0 || newIndex >= arr.length) return; 
-            const temp = arr[index]; arr[index] = arr[newIndex]; arr[newIndex] = temp;
-            await saveDatabase(); renderLists();
-        };
+function renderStats() {
+  const ps = dbData.products;
+  document.getElementById('st-all').innerText = ps.length;
+  document.getElementById('st-available').innerText = ps.filter(p => (p.status || 'available') === 'available').length;
+  document.getElementById('st-sold').innerText = ps.filter(p => p.status === 'sold').length;
+  document.getElementById('st-nocode').innerText = ps.filter(p => !p.modelCode).length;
+  document.getElementById('menu-count').innerText = ps.length;
+  const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort();
+  document.getElementById('brand-list').innerHTML = uniq(ps.map(p => p.brand)).map(b => `<option value="${esc(b)}">`).join('');
+  document.getElementById('modelcode-list').innerHTML = uniq(ps.map(p => p.modelCode)).map(b => `<option value="${esc(b)}">`).join('');
+}
 
-        function renderLists() {
-            const shopContainer = document.getElementById('product-list-container'); shopContainer.innerHTML = '';
-            dbData.products.forEach(item => {
-                const imgSrc = item.images && item.images.length > 0 ? item.images[0] : '';
-                shopContainer.innerHTML += `<div class="list-item"><div class="item-info-box"><img src="${imgSrc}"><div class="item-text"><div class="item-name">[${item.brand}] ${item.name}</div><div class="item-meta">상태: ${item.status}</div></div></div><div class="item-actions"><button class="btn-move" onclick="moveItem('products', '${item.id}', -1)">▲</button><button class="btn-move" onclick="moveItem('products', '${item.id}', 1)">▼</button><button class="btn-edit" onclick="editItem('${item.id}', 'shop')">수정</button><button class="btn-delete" onclick="deleteItem('products', '${item.id}')">삭제</button></div></div>`;
-            });
-            const archiveContainer = document.getElementById('archive-list-container'); archiveContainer.innerHTML = '';
-            dbData.archives.forEach(item => {
-                const prefixText = item.prefix ? `${item.prefix} ` : '';
-                archiveContainer.innerHTML += `<div class="list-item"><div class="item-info-box"><div class="item-text"><div class="item-name">[${item.category}] ${prefixText}${item.title}</div></div></div><div class="item-actions"><button class="btn-move" onclick="moveItem('archives', '${item.id}', -1)">▲</button><button class="btn-move" onclick="moveItem('archives', '${item.id}', 1)">▼</button><button class="btn-edit" onclick="editItem('${item.id}', 'archive')">수정</button><button class="btn-delete" onclick="deleteItem('archives', '${item.id}')">삭제</button></div></div>`;
-            });
-        }
-        window.deleteItem = async (type, id) => { if(confirm("삭제하시겠습니까?")) { dbData[type] = dbData[type].filter(x => x.id !== id); await saveDatabase(); renderLists(); } };
-    </script>
+function renderModels() {
+  const ps = dbData.products;
+  const key = p => modelGroup === 'brand' ? (p.brand || 'UNKNOWN') : (p.modelCode || '코드 없음');
+  const groups = {};
+  ps.forEach(p => { (groups[key(p)] = groups[key(p)] || []).push(p); });
+  const list = Object.entries(groups).sort((a, b) => b[1].length - a[1].length);
+  const soldWithDate = ps.filter(p => p.status === 'sold' && p.soldDate);
+  document.getElementById('model-stats').innerHTML = `
+    <div class="stat"><div class="k">${modelGroup === 'brand' ? '브랜드 표기 수' : '모델 코드 수'}</div><div class="v">${modelGroup === 'brand' ? list.length : list.filter(([k]) => k !== '코드 없음').length}</div></div>
+    <div class="stat"><div class="k">모델 코드 미입력</div><div class="v">${ps.filter(p => !p.modelCode).length}</div></div>
+    <div class="stat"><div class="k">판매 완료</div><div class="v">${ps.filter(p => p.status === 'sold').length}</div></div>
+    <div class="stat"><div class="k">판매일 기록된 상품</div><div class="v">${soldWithDate.length}</div></div>`;
+  document.getElementById('model-col').innerText = modelGroup === 'brand' ? '브랜드' : '모델 코드';
+  document.getElementById('model-list').innerHTML = list.map(([k, items]) => {
+    const sold = items.filter(p => p.status === 'sold');
+    const stock = items.filter(p => (p.status || 'available') === 'available').length;
+    const sizes = [...new Set(items.map(p => p.size).filter(Boolean))];
+    const avg = Math.round(items.reduce((s, p) => s + priceNum(p.price), 0) / items.length / 1000) * 1000;
+    const days = sold.filter(p => p.soldDate && p.createdAt).map(p => Math.max(0, Math.round((new Date(p.soldDate) - new Date(Number(p.createdAt))) / 86400000)));
+    const avgDays = days.length ? Math.round(days.reduce((a, b) => a + b, 0) / days.length) + '일' : '-';
+    const sub = modelGroup === 'model' ? `<div style="font:400 12px Inter,sans-serif;color:var(--muted);margin-top:3px">${esc([...new Set(items.map(p => p.brand))].join(', '))}</div>` : '';
+    return `<tr><th scope="row" style="padding-left:20px;font-weight:600">${esc(k)}${sub}</th><td class="num">${items.length}</td><td class="num">${stock}</td><td class="num">${sold.length}</td><td>${sizes.length}종 <span style="color:var(--muted)">(${esc(sizes.join(', '))})</span></td><td class="num">${avg.toLocaleString('ko-KR')}원</td><td class="num">${avgDays}</td></tr>`;
+  }).join('') || `<tr><td colspan="7" class="empty">상품이 없어요.</td></tr>`;
+}
+document.querySelectorAll('#model-seg button').forEach(b => b.addEventListener('click', () => {
+  modelGroup = b.dataset.g; document.querySelectorAll('#model-seg button').forEach(x => x.classList.toggle('active', x === b)); renderModels();
+}));
+
+function renderArchives() {
+  document.getElementById('archive-count').innerText = `발행된 콘텐츠 ${dbData.archives.length}개`;
+  document.getElementById('archive-list-container').innerHTML = dbData.archives.map(item => `<tr>
+    <td style="padding-left:20px;color:var(--muted)">${esc(item.prefix)}</td>
+    <td><span class="chip chip-sold" style="font-family:Inter,sans-serif;letter-spacing:0.04em">${esc(item.category)}</span></td>
+    <td style="font-weight:600">${esc(item.title)}</td>
+    <td style="color:#3A3A37">${item.mediaOrder === 'image-first' ? '사진 먼저' : '영상 먼저'}</td>
+    <td><div class="row-acts"><button class="icon-btn" onclick="moveItem('archives', '${esc(item.id)}', -1)" aria-label="위로">▲</button><button class="icon-btn" onclick="moveItem('archives', '${esc(item.id)}', 1)" aria-label="아래로">▼</button><button class="link-btn" onclick="editItem('${esc(item.id)}', 'archive')">수정</button><button class="link-btn danger" onclick="deleteItem('archives', '${esc(item.id)}')">삭제</button></div></td>
+  </tr>`).join('') || `<tr><td colspan="5" class="empty">발행된 콘텐츠가 없어요.</td></tr>`;
+}
+
+function renderLists() {
+  const cat = (document.getElementById('cat-filter') || {}).value || '';
+  renderTabs(); if (cat) document.getElementById('cat-filter').value = cat;
+  renderStats(); renderProducts(); renderArchives();
+  if (document.getElementById('view-models').classList.contains('active')) renderModels();
+}
+</script>
 </body>
 </html>
