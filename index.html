@@ -329,10 +329,16 @@
             `;
         }
 
-        function formatPrice(originalStr, discountStr) {
-            if (!discountStr || discountStr.trim() === "" || parseInt(discountStr) === 0) return originalStr;
+        function formatPrice(originalStr, discountStr, salePriceStr) {
+            discountStr = String(discountStr || '');
+            const saleNum = parseInt(String(salePriceStr || '').replace(/[^0-9]/g, ''));
+            if ((!discountStr || discountStr.trim() === "" || parseInt(discountStr) === 0) && !saleNum) return originalStr;
             const origNum = parseInt(originalStr.replace(/[^0-9]/g, ''));
-            const finalStr = '₩' + Math.floor(origNum * ((100 - parseInt(discountStr)) / 100)).toLocaleString('ko-KR');
+            if (saleNum && saleNum >= origNum) return originalStr;
+            // 할인가가 저장되어 있으면 그 금액을 그대로 써요 (후르츠 판매가와 같게)
+            const finalNum = saleNum ? saleNum : Math.floor(origNum * ((100 - parseInt(discountStr)) / 100));
+            if (!discountStr || parseInt(discountStr) === 0) discountStr = String(Math.round((1 - finalNum / origNum) * 100));
+            const finalStr = '₩' + finalNum.toLocaleString('ko-KR');
             return `<span style="color:#aaa;">${originalStr}</span> &nbsp;&nbsp; <span style="font-weight:bold; color:#000;">${finalStr}</span> <span style="color:#d32f2f; font-weight:bold;">(${discountStr}%)</span>`;
         }
 
@@ -442,7 +448,7 @@
             let availableHtml = ''; let comingHtml = ''; let soldHtml = ''; 
             filteredItems.forEach(item => {
                 let firstImg = item.images && item.images.length > 0 ? `<img src="${item.images[0]}">` : `<div class="grid-no-image">NO IMAGE</div>`;
-                let priceHtml = formatPrice(item.price, item.discount); let bName = item.brand || "UNKNOWN";
+                let priceHtml = formatPrice(item.price, item.discount, item.salePrice); let bName = item.brand || "UNKNOWN";
                 let isNew = false; if (item.newDays && parseInt(item.newDays) > 0) { const ageInMs = Date.now() - item.createdAt; if (ageInMs <= parseInt(item.newDays) * 24 * 60 * 60 * 1000) isNew = true; }
                 let newTag = isNew ? `<span style="color:#d32f2f; font-size:var(--font-tiny); font-weight:bold; margin-right:6px; vertical-align:baseline;">NEW</span>` : '';
                 
@@ -550,7 +556,7 @@
 
         function openModal(index) {
             const item = products[index]; 
-            let priceHtml = formatPrice(item.price, item.discount);
+            let priceHtml = formatPrice(item.price, item.discount, item.salePrice);
             if (item.status === "sold") priceHtml = "Sold."; if (item.status === "coming") priceHtml = "Coming Soon";
             
             let descHtml = item.desc ? item.desc.replace(/\n/g, '<br>') : '';
