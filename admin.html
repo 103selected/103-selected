@@ -128,6 +128,15 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 
 .seg button { height: 36px; padding: 0 14px; border: none; border-radius: 8px; background: transparent; font-size: 13px; font-weight: 500; color: var(--sub); cursor: pointer; }
 .seg button.active { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .warn { font-size: 12px; color: var(--accent-ink); margin-top: 3px; font-weight: 500; }
+.stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; user-select: none; }
+.stage .mock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 clamp(18px, 4vw, 44px) Inter, sans-serif; color: #E6E6E3; letter-spacing: 0.04em; pointer-events: none; }
+.stage .pop { position: absolute; transform: translate(-50%, -50%); cursor: grab; box-shadow: 0 6px 24px rgba(0,0,0,.25); background: #fff; touch-action: none; }
+.stage .pop:active { cursor: grabbing; }
+.stage .pop img { display: block; width: 100%; pointer-events: none; }
+.stage .pop .bar { height: 14px; background: #111; }
+.stage .empty-pop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; }
+.switch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.switch input { width: 20px; height: 20px; accent-color: var(--ink); }
 .info-cards { display: flex; flex-wrap: wrap; gap: 12px; }
 .info-cards .card { flex: 1 1 300px; padding: 20px; }
 .info-cards h3 { margin: 0 0 8px; font-size: 15px; }
@@ -162,6 +171,7 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 
       <button data-view="models"><span class="bar"></span>모델별 판매 현황</button>
       <button data-view="archive"><span class="bar"></span>아카이브</button>
       <button data-view="contact"><span class="bar"></span>연락처</button>
+      <button data-view="popup"><span class="bar"></span>메인 팝업</button>
     </div>
     <div class="side-foot">
       <div class="repo-box">GitHub 연결됨<br><b>103selected/103-selected</b></div>
@@ -348,6 +358,34 @@ table.t { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 
         <div class="form-foot"><button id="btn-save-contact" class="btn btn-primary">연락처 저장 및 사이트 반영</button></div>
       </div>
     </section>
+    <!-- 메인 팝업 -->
+    <section class="view" id="view-popup">
+      <div class="page-head">
+        <div class="titles"><div class="eyebrow">POPUP</div><h1 class="page-title">메인 팝업</h1><p class="page-desc">사이트에 들어오면 뜨는 공지 이미지예요. 아래 미리보기에서 이미지를 마우스로 끌어서 위치를 정하고 저장하세요. 휴대폰에서는 항상 가운데에 떠요.</p></div>
+        <button id="btn-save-popup" class="btn btn-primary">저장 후 사이트 반영</button>
+      </div>
+      <div class="form-cols">
+        <div class="form-right" style="flex: 999 1 520px">
+          <div class="card card-pad">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2>위치 · 크기</h2><span class="sub-note" id="pop-pos-label"></span></div>
+            <div class="stage" id="pop-stage"><div class="mock">103 SELECTED</div><div class="empty-pop" id="pop-empty">이미지를 먼저 올려 주세요</div><div class="pop" id="pop-box" hidden><img id="pop-preview" alt=""><div class="bar"></div></div></div>
+            <div class="field"><label for="pop-width">크기 (화면 너비의 %)</label><input type="range" id="pop-width" min="12" max="60" step="1" value="28"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-line btn-sm" onclick="popupPreset(50,50)">가운데</button><button type="button" class="btn btn-line btn-sm" onclick="popupPreset(18,30)">왼쪽 위</button><button type="button" class="btn btn-line btn-sm" onclick="popupPreset(82,30)">오른쪽 위</button><button type="button" class="btn btn-line btn-sm" onclick="popupPreset(18,70)">왼쪽 아래</button><button type="button" class="btn btn-line btn-sm" onclick="popupPreset(82,70)">오른쪽 아래</button></div>
+          </div>
+        </div>
+        <div class="form-left">
+          <div class="card card-pad">
+            <h2>설정</h2>
+            <label class="switch"><input type="checkbox" id="pop-enabled"> 사이트에 팝업 띄우기</label>
+            <div class="field"><label for="pop-image">이미지</label><div class="file-drop"><input type="file" id="pop-image" accept="image/*"></div></div>
+            <div class="g2"><div class="field"><label for="pop-start">시작일</label><input type="date" id="pop-start"></div><div class="field"><label for="pop-end">종료일</label><input type="date" id="pop-end"></div></div>
+            <div class="hint" style="font-size:12px;color:var(--muted)">날짜를 비워두면 기간 제한 없이 떠요.</div>
+            <div class="field"><label for="pop-link">이미지 클릭 시 이동</label><select id="pop-link-type"><option value="">이동 없음</option><option value="#shop">SHOP</option><option value="#archive">ARCHIVE</option><option value="#contact">CONTACT</option><option value="url">직접 입력 (URL)</option></select><input type="text" id="pop-link" placeholder="https://..." style="display:none"></div>
+            <div class="field"><label for="pop-alt">이미지 설명 (시각장애인용 대체 텍스트)</label><input type="text" id="pop-alt" placeholder="예: 12월 15~25일 최대 35% 세일"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -401,6 +439,7 @@ function showView(name) {
   document.getElementById('view-' + name).classList.add('active');
   document.querySelectorAll('.menu button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
   if (name === 'models') renderModels();
+  if (name === 'popup') loadPopupForm();
   window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('.menu button').forEach(b => b.addEventListener('click', () => {
@@ -698,6 +737,49 @@ function renderArchives() {
     <td><div class="row-acts"><button class="icon-btn" onclick="moveItem('archives', '${esc(item.id)}', -1)" aria-label="위로">▲</button><button class="icon-btn" onclick="moveItem('archives', '${esc(item.id)}', 1)" aria-label="아래로">▼</button><button class="link-btn" onclick="editItem('${esc(item.id)}', 'archive')">수정</button><button class="link-btn danger" onclick="deleteItem('archives', '${esc(item.id)}')">삭제</button></div></td>
   </tr>`).join('') || `<tr><td colspan="5" class="empty">발행된 콘텐츠가 없어요.</td></tr>`;
 }
+
+/* 메인 팝업 */
+let popupDraft = { enabled: false, image: '', x: 50, y: 50, width: 28, start: '', end: '', link: '', alt: '' };
+function loadPopupForm() {
+  popupDraft = Object.assign({ enabled: false, image: '', x: 50, y: 50, width: 28, start: '', end: '', link: '', alt: '' }, dbData.popup || {});
+  document.getElementById('pop-enabled').checked = !!popupDraft.enabled;
+  document.getElementById('pop-start').value = popupDraft.start || ''; document.getElementById('pop-end').value = popupDraft.end || '';
+  document.getElementById('pop-alt').value = popupDraft.alt || ''; document.getElementById('pop-width').value = popupDraft.width;
+  const lt = document.getElementById('pop-link-type'); const li = document.getElementById('pop-link');
+  if (!popupDraft.link) lt.value = ''; else if (popupDraft.link.startsWith('#')) lt.value = popupDraft.link; else { lt.value = 'url'; li.value = popupDraft.link; }
+  li.style.display = lt.value === 'url' ? 'block' : 'none';
+  document.getElementById('pop-image').value = '';
+  drawPopup();
+}
+function drawPopup() {
+  const box = document.getElementById('pop-box'); const has = !!popupDraft.image;
+  box.hidden = !has; document.getElementById('pop-empty').style.display = has ? 'none' : 'flex';
+  if (has) { document.getElementById('pop-preview').src = popupDraft.image; box.style.left = popupDraft.x + '%'; box.style.top = popupDraft.y + '%'; box.style.width = popupDraft.width + '%'; }
+  document.getElementById('pop-pos-label').innerText = `가로 ${Math.round(popupDraft.x)}% · 세로 ${Math.round(popupDraft.y)}% · 크기 ${popupDraft.width}%`;
+}
+window.popupPreset = (x, y) => { popupDraft.x = x; popupDraft.y = y; drawPopup(); };
+document.getElementById('pop-width').addEventListener('input', e => { popupDraft.width = Number(e.target.value); drawPopup(); });
+document.getElementById('pop-link-type').addEventListener('change', e => { document.getElementById('pop-link').style.display = e.target.value === 'url' ? 'block' : 'none'; });
+document.getElementById('pop-image').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { popupDraft.image = ev.target.result; drawPopup(); }; r.readAsDataURL(f); });
+(function () {
+  const stage = document.getElementById('pop-stage'); const box = document.getElementById('pop-box'); let drag = null;
+  box.addEventListener('pointerdown', e => { const b = stage.getBoundingClientRect(); drag = { dx: e.clientX - (b.left + b.width * popupDraft.x / 100), dy: e.clientY - (b.top + b.height * popupDraft.y / 100) }; box.setPointerCapture(e.pointerId); });
+  box.addEventListener('pointermove', e => { if (!drag) return; const b = stage.getBoundingClientRect(); const r = box.getBoundingClientRect();
+    const hx = r.width / 2 / b.width * 100, hy = r.height / 2 / b.height * 100;
+    popupDraft.x = Math.min(100 - hx, Math.max(hx, (e.clientX - drag.dx - b.left) / b.width * 100)); popupDraft.y = Math.min(100 - hy, Math.max(hy, (e.clientY - drag.dy - b.top) / b.height * 100)); drawPopup(); });
+  box.addEventListener('pointerup', () => { drag = null; });
+})();
+document.getElementById('btn-save-popup').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; btn.disabled = true; btn.innerText = '저장 중...';
+  try {
+    const f = document.getElementById('pop-image').files[0];
+    let image = popupDraft.image; if (f) image = await uploadImage(f);
+    const lt = document.getElementById('pop-link-type').value;
+    dbData.popup = { enabled: document.getElementById('pop-enabled').checked, image: image.startsWith('data:') ? '' : image, x: Math.round(popupDraft.x * 10) / 10, y: Math.round(popupDraft.y * 10) / 10, width: popupDraft.width,
+      start: document.getElementById('pop-start').value, end: document.getElementById('pop-end').value, link: lt === 'url' ? document.getElementById('pop-link').value.trim() : lt, alt: document.getElementById('pop-alt').value.trim(), updatedAt: Date.now() };
+    await saveDatabase(); alert('팝업 설정 저장 완료!'); loadPopupForm();
+  } catch (err) { alert('오류 발생: ' + err.message); } finally { btn.disabled = false; btn.innerText = '저장 후 사이트 반영'; }
+});
 
 function renderLists() {
   const cat = (document.getElementById('cat-filter') || {}).value || '';
