@@ -1,6 +1,30 @@
 {
   "products": [
     {
+      "id": "1797327245415",
+      "brand": "Helmut Lang",
+      "name": "Curved Zipper Coat",
+      "desc": "*뒷판 기준 오른 어깨에 미세한 오염 존재\n• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "S",
+      "sizeDesc": "Size: S\nShoulder: 38cm\nChest: 48cm\nSleeve: 63cm\nLength: 86cm",
+      "category": "OUTER",
+      "price": "₩259,000",
+      "discount": "26",
+      "buyLink": "https://fruitsfamily.com/product/4tzb5/helmut-lang-curved-zipper-coat",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797327241090_1_helmut-lang-curved-zipper-coat.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797327242268_2_helmut-lang-curved-zipper-coat.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797327243594_3_helmut-lang-curved-zipper-coat.jpg"
+      ],
+      "createdAt": 1797327245415,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797327232613",
       "brand": "Helmut Lang",
       "name": "Utility Jacket",
