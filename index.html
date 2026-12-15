@@ -159,6 +159,14 @@
         .disable-btn { color: #ccc; cursor: default; font-weight: bold; font-size: var(--font-large); letter-spacing: 2px; }
 
         /* 사진 전체화면 확대(Zoom) */
+        /* 메인 팝업 */
+        .site-popup { position: fixed; z-index: 5000; transform: translate(-50%, -50%); background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.25); display: none; flex-direction: column; max-width: 92vw; max-height: 92vh; }
+        .site-popup.show { display: flex; }
+        .site-popup img { display: block; width: 100%; height: auto; max-height: calc(92vh - 44px); object-fit: contain; cursor: default; }
+        .site-popup img.linked { cursor: pointer; }
+        .site-popup .popup-bar { display: flex; justify-content: space-between; align-items: center; height: 44px; padding: 0 14px; font-size: 12px; letter-spacing: 0.5px; background: #000; color: #fff; }
+        .site-popup .popup-bar button { background: none; border: none; color: #fff; font: inherit; cursor: pointer; padding: 10px 0; }
+        @media (max-width: 768px) { .site-popup { left: 50% !important; top: 50% !important; width: 86vw !important; } }
         .zoom-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(255, 255, 255, 0.98); z-index: 9999; display: none; justify-content: center; align-items: center; cursor: zoom-out; opacity: 0; transition: opacity 0.3s ease; }
         .zoom-overlay.active { opacity: 1; }
         .zoom-overlay img { max-width: 95%; max-height: 95%; object-fit: contain; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border-radius: 5px; }
@@ -204,6 +212,10 @@
     </style>
 </head>
 <body>
+    <div class="site-popup" id="site-popup" role="dialog" aria-label="공지">
+        <img id="site-popup-img" alt="">
+        <div class="popup-bar"><button type="button" id="popup-hide-today">오늘 하루 보지 않기</button><button type="button" id="popup-close" aria-label="닫기">CLOSE ✕</button></div>
+    </div>
 
     <!-- 헤더 / 로고 / 메뉴 -->
     <div class="top-left-logo" id="btn-home">103 SELECTED</div>
@@ -312,9 +324,32 @@
                 products = globalData.products || []; archives = globalData.archives || [];
                 brandCounts = {}; products.forEach(p => { let b = p.brand || "UNKNOWN"; brandCounts[b] = (brandCounts[b] || 0) + 1; });
                 renderContact();
+                showSitePopup();
             } catch (error) { console.error("데이터 로딩 실패:", error); }
         }
         window.onload = loadDatabase;
+
+        function popupTodayKey() { const d = new Date(); return 'popup_hide_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+        function showSitePopup() {
+            const pop = globalData.popup;
+            if (!pop || !pop.enabled || !pop.image) return;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            if (pop.start && today < new Date(pop.start + 'T00:00:00')) return;
+            if (pop.end && today > new Date(pop.end + 'T00:00:00')) return;
+            try { if (localStorage.getItem(popupTodayKey() + '_' + (pop.updatedAt || '')) === '1') return; } catch (e) {}
+            const box = document.getElementById('site-popup'); const img = document.getElementById('site-popup-img');
+            img.src = pop.image; img.alt = pop.alt || '공지 이미지';
+            box.style.left = (pop.x ?? 50) + '%'; box.style.top = (pop.y ?? 50) + '%'; box.style.width = (pop.width ?? 30) + 'vw';
+            if (pop.link) { img.classList.add('linked'); img.onclick = () => { if (pop.link.startsWith('#')) { box.classList.remove('show'); if (pop.link === '#shop') openPage('shop'); else if (pop.link === '#archive') openPage('archive'); else if (pop.link === '#contact') openPage('contact'); } else window.open(pop.link, '_blank'); }; }
+            document.getElementById('popup-close').onclick = () => box.classList.remove('show');
+            document.getElementById('popup-hide-today').onclick = () => { try { localStorage.setItem(popupTodayKey() + '_' + (pop.updatedAt || ''), '1'); } catch (e) {} box.classList.remove('show'); };
+            box.classList.add('show');
+            // 화면 밖으로 나가지 않게 위치를 안쪽으로 맞춰요
+            const fit = () => { if (window.innerWidth <= 768) return; const r = box.getBoundingClientRect(); const m = 12; let cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+                cx = Math.min(Math.max(cx, m + r.width / 2), window.innerWidth - m - r.width / 2); cy = Math.min(Math.max(cy, m + r.height / 2), window.innerHeight - m - r.height / 2);
+                box.style.left = cx + 'px'; box.style.top = cy + 'px'; };
+            if (img.complete) fit(); else img.onload = fit;
+        }
 
         function renderContact() {
             const contactData = globalData.contact || {};
