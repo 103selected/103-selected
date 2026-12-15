@@ -1,6 +1,30 @@
 {
   "products": [
     {
+      "id": "1797329380795",
+      "brand": "Comme des Garcons Homme Plus",
+      "name": "Scarf",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "OS",
+      "sizeDesc": "width: 27cm\nLength: 130cm",
+      "category": "ACC",
+      "price": "₩159,000",
+      "discount": "10",
+      "buyLink": "https://fruitsfamily.com/product/6h5f5/comme-des-garcons-homme-plus-scarf",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797329375260_1_comme-des-garcons-homme-plus-scarf.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797329377237_2_comme-des-garcons-homme-plus-scarf.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797329378697_3_comme-des-garcons-homme-plus-scarf.jpg"
+      ],
+      "createdAt": 1797329380795,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797329365272",
       "brand": "Helmut Lang",
       "name": "V-Neck Shirt",
