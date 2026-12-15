@@ -233,7 +233,7 @@
             
             <div id="view-shop-sub" class="top-view">
                 <div class="view-header">
-                    <div class="btn-back" onclick="changeShopView('main')">< BACK</div>
+                    <div class="btn-back" id="btn-shop-sub-back" onclick="changeShopView('main')">< BACK</div>
                     <div class="current-list-title" id="shop-sub-title">TITLE</div>
                 </div>
                 <div class="sub-list-container" id="shop-sub-container"></div>
@@ -365,15 +365,49 @@
             document.getElementById('view-shop-' + viewName).classList.add('active');
         }
 
+        // 브랜드 그룹: 상위 브랜드를 누르면 세부 라인으로 들어가요
+        const BRAND_GROUPS = [
+            { name: 'Comme des Garçons', main: 'Comme des Garçons',
+              match: n => n === 'cdg' || n.includes('comme des garcon'),
+              sub: n => {
+                  if (n === 'cdg') return 'CDG';
+                  const rest = n.replace(/comme des garcons?/, ' ').replace(/\s+/g, ' ').trim();
+                  const named = { '': 'Comme des Garçons', 'black': 'BLACK', 'shirt': 'Shirt', 'homme': 'Homme', 'homme plus': 'Homme Plus', 'homme deux': 'Homme Deux', 'tricot': 'Tricot', 'tao': 'Tao', 'play': 'PLAY' };
+                  return named[rest] || rest.replace(/\b\w/g, c => c.toUpperCase());
+              } }
+        ];
+        function normBrand(b) { return (b || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+        function brandInfo(b) {
+            const n = normBrand(b);
+            for (const g of BRAND_GROUPS) if (g.match(n)) return { group: g.name, sub: g.sub(n) };
+            return { group: null, sub: b || 'UNKNOWN' };
+        }
+        function isVisibleItem(p) { return ['available', 'coming', 'sold'].includes(p.status); }
+        function enc(v) { return encodeURIComponent(v).replace(/'/g, '%27'); }
+
         function showShopSubMenu(type) {
             changeShopView('sub');
+            const subBack = document.getElementById('btn-shop-sub-back');
+            subBack.onclick = () => changeShopView('main');
             document.getElementById('shop-sub-title').innerText = type; 
             const subContainer = document.getElementById('shop-sub-container'); subContainer.innerHTML = '';
             
             if (type === 'BRANDS') {
-                let visible = {}; products.forEach(p => { if (['available', 'coming', 'sold'].includes(p.status)) visible[p.brand || "UNKNOWN"] = true; });
-                let majorBrands = Object.keys(visible).sort((a, b) => a.localeCompare(b));
-                majorBrands.forEach(brand => { subContainer.innerHTML += `<div class="sub-menu-item" onclick="showShopList('BRAND', '${brand}')">${brand}</div>`; });
+                let names = {};
+                products.forEach(p => { if (!isVisibleItem(p)) return; const info = brandInfo(p.brand); if (info.group) names[info.group] = 'GROUP'; else names[p.brand || 'UNKNOWN'] = 'BRAND'; });
+                Object.keys(names).sort((a, b) => a.localeCompare(b)).forEach(name => {
+                    const action = names[name] === 'GROUP' ? `showShopSubMenu('GROUP:' + decodeURIComponent('${enc(name)}'))` : `showShopList('BRAND', decodeURIComponent('${enc(name)}'))`;
+                    subContainer.innerHTML += `<div class="sub-menu-item" onclick="${action}">${name}</div>`;
+                });
+            } else if (type.startsWith('GROUP:')) {
+                const groupName = type.slice(6); const g = BRAND_GROUPS.find(x => x.name === groupName);
+                document.getElementById('shop-sub-title').innerText = groupName;
+                subBack.onclick = () => showShopSubMenu('BRANDS');
+                let subs = {};
+                products.forEach(p => { if (!isVisibleItem(p)) return; const info = brandInfo(p.brand); if (info.group === groupName) subs[info.sub] = true; });
+                const list = Object.keys(subs).sort((a, b) => (a === g.main ? -1 : b === g.main ? 1 : a.localeCompare(b)));
+                subContainer.innerHTML += `<div class="sub-menu-item" onclick="showShopList('BRAND', decodeURIComponent('${enc('GROUP:' + groupName)}'))">ALL</div>`;
+                list.forEach(sub => { subContainer.innerHTML += `<div class="sub-menu-item" onclick="showShopList('BRAND', decodeURIComponent('${enc('SUB:' + groupName + '|' + sub)}'))">${sub}</div>`; });
             } else if (type === 'CATEGORIES') {
                 ["OUTER", "TOP", "BOTTOM", "SHOES", "ACC"].forEach(cat => { subContainer.innerHTML += `<div class="sub-menu-item" onclick="showShopList('CATEGORY', '${cat}')">${cat}</div>`; });
             }
@@ -381,9 +415,13 @@
 
         function showShopList(filterType, filterValue) {
             changeShopView('list');
-            document.getElementById('shop-list-title').innerText = filterValue; 
+            let listTitle = filterValue;
+            if (filterType === 'BRAND' && filterValue.startsWith('GROUP:')) listTitle = filterValue.slice(6);
+            if (filterType === 'BRAND' && filterValue.startsWith('SUB:')) { const [g, sub] = filterValue.slice(4).split('|'); listTitle = sub === g ? g : (sub === 'CDG' ? 'CDG' : (/^(BLACK|Tricot|Tao)$/.test(sub) ? sub + ' ' + g : g + ' ' + sub)); }
+            document.getElementById('shop-list-title').innerText = listTitle; 
 
             if (filterType === 'ALL' || filterType === 'NEW') document.getElementById('btn-shop-list-back').onclick = () => changeShopView('main');
+            else if (filterType === 'BRAND' && (filterValue.startsWith('GROUP:') || filterValue.startsWith('SUB:'))) { const g = filterValue.startsWith('GROUP:') ? filterValue.slice(6) : filterValue.slice(4).split('|')[0]; document.getElementById('btn-shop-list-back').onclick = () => showShopSubMenu('GROUP:' + g); }
             else if (filterType === 'BRAND') document.getElementById('btn-shop-list-back').onclick = () => showShopSubMenu('BRANDS');
             else if (filterType === 'CATEGORY') document.getElementById('btn-shop-list-back').onclick = () => showShopSubMenu('CATEGORIES');
 
@@ -393,7 +431,11 @@
                 if (filterType === 'ALL') match = true;
                 else if (filterType === 'NEW') { if (product.newDays && parseInt(product.newDays) > 0) { const ageInMs = Date.now() - product.createdAt; if (ageInMs <= parseInt(product.newDays) * 24 * 60 * 60 * 1000) match = true; } }
                 else if (filterType === 'CATEGORY') { if (product.category === filterValue) match = true; }
-                else if (filterType === 'BRAND') { if (filterValue === "OTHER BRANDS") { if (brandCounts[itemBrand] === 1) match = true; } else { if (itemBrand === filterValue) match = true; } }
+                else if (filterType === 'BRAND') {
+                    if (filterValue.startsWith('GROUP:')) { if (brandInfo(itemBrand).group === filterValue.slice(6)) match = true; }
+                    else if (filterValue.startsWith('SUB:')) { const [g, sub] = filterValue.slice(4).split('|'); const info = brandInfo(itemBrand); if (info.group === g && info.sub === sub) match = true; }
+                    else if (itemBrand === filterValue) match = true;
+                }
                 if (match) filteredItems.push({ ...product, originalIndex: index });
             });
 
