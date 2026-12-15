@@ -1,6 +1,29 @@
 {
   "products": [
     {
+      "id": "1797329365272",
+      "brand": "Helmut Lang",
+      "name": "V-Neck Shirt",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "XS",
+      "sizeDesc": "",
+      "category": "TOP",
+      "price": "₩109,000",
+      "discount": "19",
+      "buyLink": "https://fruitsfamily.com/product/5iwpy/helmut-lang-v-neck-shirt",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797329361823_1_helmut-lang-v-neck-shirt.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797329363964_2_helmut-lang-v-neck-shirt.jpg"
+      ],
+      "createdAt": 1797329365272,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797329351180",
       "brand": "Helmut Lang",
       "name": "Lamb Skin Leather Jacket",
