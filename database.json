@@ -921,15 +921,15 @@
   ],
   "contact": {},
   "popup": {
-    "enabled": true,
+    "enabled": false,
     "image": "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797334222750_103-selected-sale-1215-1225.jpg",
-    "x": 50,
-    "y": 50,
-    "width": 28,
+    "x": 91.5,
+    "y": 20.8,
+    "width": 17,
     "start": "2026-12-15",
     "end": "2026-12-25",
     "link": "#shop",
     "alt": "103 SELECTED 12월 15~25일 세일, 최대 35% 할인",
-    "updatedAt": 1797334225262
+    "updatedAt": 1797335148484
   }
 }
