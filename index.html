@@ -371,9 +371,8 @@
             const subContainer = document.getElementById('shop-sub-container'); subContainer.innerHTML = '';
             
             if (type === 'BRANDS') {
-                let majorBrands = []; let hasOther = false;
-                for (let b in brandCounts) { if (brandCounts[b] >= 2) majorBrands.push(b); else hasOther = true; }
-                majorBrands.sort(); if (hasOther) majorBrands.push("OTHER BRANDS");
+                let visible = {}; products.forEach(p => { if (['available', 'coming', 'sold'].includes(p.status)) visible[p.brand || "UNKNOWN"] = true; });
+                let majorBrands = Object.keys(visible).sort((a, b) => a.localeCompare(b));
                 majorBrands.forEach(brand => { subContainer.innerHTML += `<div class="sub-menu-item" onclick="showShopList('BRAND', '${brand}')">${brand}</div>`; });
             } else if (type === 'CATEGORIES') {
                 ["OUTER", "TOP", "BOTTOM", "SHOES", "ACC"].forEach(cat => { subContainer.innerHTML += `<div class="sub-menu-item" onclick="showShopList('CATEGORY', '${cat}')">${cat}</div>`; });
