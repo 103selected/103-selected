@@ -1,6 +1,31 @@
 {
   "products": [
     {
+      "id": "1797485253433",
+      "brand": "Helmut Lang",
+      "name": "Pink Graphic Print T-Shirt",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "S",
+      "sizeDesc": "",
+      "category": "TOP",
+      "price": "₩139,000",
+      "discount": "16",
+      "salePrice": "₩118,000",
+      "buyLink": "https://fruitsfamily.com/product/5i960/helmut-lang-pink-graphic-print-t-shirt",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797485249140_1_helmut-lang-pink-graphic-print-t-shirt.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797485250568_2_helmut-lang-pink-graphic-print-t-shirt.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797485252186_3_helmut-lang-pink-graphic-print-t-shirt.jpg"
+      ],
+      "createdAt": 1797485253434,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797485231215",
       "brand": "R13",
       "name": "Mid-Rise Skinny Distressed Jeans",
