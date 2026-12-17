@@ -1,6 +1,31 @@
 {
   "products": [
     {
+      "id": "1797480823612",
+      "brand": "Helmut Lang",
+      "name": "Eel Skin Jacket",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "M",
+      "sizeDesc": "",
+      "category": "OUTER",
+      "price": "₩189,000",
+      "discount": "10",
+      "salePrice": "₩170,100",
+      "buyLink": "https://fruitsfamily.com/product/6pzze/helmut-lang-eel-skin-jacket",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797480819356_1_helmut-lang-eel-skin-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797480821040_2_helmut-lang-eel-skin-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797480822370_3_helmut-lang-eel-skin-jacket.jpg"
+      ],
+      "createdAt": 1797480823613,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797480817456",
       "brand": "Helmut Lang",
       "name": "Wool Coat",
