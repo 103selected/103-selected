@@ -1,6 +1,30 @@
 {
   "products": [
     {
+      "id": "1797484596030",
+      "brand": "Just Cavalli",
+      "name": "Long Sleeve",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "S",
+      "sizeDesc": "Size: 36",
+      "category": "TOP",
+      "price": "₩149,000",
+      "discount": "",
+      "salePrice": "",
+      "buyLink": "https://fruitsfamily.com/product/52r33/justcavalli-long-sleeve",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484591259_1_justcavalli-long-sleeve.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484594366_2_justcavalli-long-sleeve.jpg"
+      ],
+      "createdAt": 1797484596030,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797484576526",
       "brand": "Acne Studios",
       "name": "Silk Long Shirt",
