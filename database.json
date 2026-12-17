@@ -1,6 +1,34 @@
 {
   "products": [
     {
+      "id": "1797483991548",
+      "brand": "Helmut Lang",
+      "name": "Hooded Anorak Jacket",
+      "desc": "*해당 제품은 일반적인 어깨선이 없는 디자인으로, 소매가 목선부터 이어지는 래글런 패턴입니다. 이로 인해 일반적인 방식의 어깨 치수 측정이 어려운 점 참고 부탁드립니다.\n• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "M",
+      "sizeDesc": "",
+      "category": "OUTER",
+      "price": "₩349,000",
+      "discount": "10",
+      "salePrice": "₩314,100",
+      "buyLink": "https://fruitsfamily.com/product/6q00d/helmut-lang-hooded-anorak-jacket",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483982906_1_helmut-lang-hooded-anorak-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483984178_2_helmut-lang-hooded-anorak-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483985814_3_helmut-lang-hooded-anorak-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483987108_4_helmut-lang-hooded-anorak-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483988409_5_helmut-lang-hooded-anorak-jacket.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483990012_6_helmut-lang-hooded-anorak-jacket.jpg"
+      ],
+      "createdAt": 1797483991548,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797483981513",
       "brand": "Helmut Lang",
       "name": "Sleeve Leather Wool Jacket",
