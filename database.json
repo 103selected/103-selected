@@ -1,6 +1,33 @@
 {
   "products": [
     {
+      "id": "1797484565033",
+      "brand": "Helmut Lang",
+      "name": "Capri Pants",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "2",
+      "sizeDesc": "",
+      "category": "BOTTOM",
+      "price": "₩139,000",
+      "discount": "16",
+      "salePrice": "₩118,000",
+      "buyLink": "https://fruitsfamily.com/product/5szqt/helmut-lang-capri-pants",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484557382_1_helmut-lang-capri-pants.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484558575_2_helmut-lang-capri-pants.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484560121_3_helmut-lang-capri-pants.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484561624_4_helmut-lang-capri-pants.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797484563493_5_helmut-lang-capri-pants.jpg"
+      ],
+      "createdAt": 1797484565033,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797484555481",
       "brand": "Marc Jacobs",
       "name": "Wool Leg Pants",
