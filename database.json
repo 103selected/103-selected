@@ -1,6 +1,32 @@
 {
   "products": [
     {
+      "id": "1797482341508",
+      "brand": "Prada",
+      "name": "Sport Suede Loafers",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "260",
+      "sizeDesc": "",
+      "category": "SHOES",
+      "price": "₩279,000",
+      "discount": "10",
+      "salePrice": "₩251,100",
+      "buyLink": "https://fruitsfamily.com/product/6pzpk/prada-sport-suede-loafers",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797482334831_1_prada-sport-suede-loafers.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797482336354_2_prada-sport-suede-loafers.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797482337927_3_prada-sport-suede-loafers.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797482339694_4_prada-sport-suede-loafers.jpg"
+      ],
+      "createdAt": 1797482341508,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797482333238",
       "brand": "Prada",
       "name": "Suede Driving Shoes",
