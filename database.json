@@ -1,6 +1,32 @@
 {
   "products": [
     {
+      "id": "1797473563531",
+      "brand": "Prada",
+      "name": "Sport Leather Dress Loafers",
+      "desc": "• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "275",
+      "sizeDesc": "",
+      "category": "SHOES",
+      "price": "₩289,000",
+      "discount": "10",
+      "buyLink": "https://fruitsfamily.com/product/72gt0/prada-sport-leather-dress-loafers",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797473557105_1_prada-sport-leather-dress-loafers.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797473558708_2_prada-sport-leather-dress-loafers.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797473560384_3_prada-sport-leather-dress-loafers.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797473561648_4_prada-sport-leather-dress-loafers.jpg"
+      ],
+      "createdAt": 1797473563531,
+      "salePrice": "₩260,100",
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797473549054",
       "brand": "Armani Collezioni",
       "name": "Utility Jacket",
