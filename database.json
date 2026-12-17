@@ -1,6 +1,32 @@
 {
   "products": [
     {
+      "id": "1797483247631",
+      "brand": "A.P.C.",
+      "name": "Parka",
+      "desc": "*등판 수선 흔적이 존재하여 다소 낮은 가격에 판매합니다.\n• 세컨핸드 특성상 교환 및 환불은 어렵습니다\n• 측정 방식에 따라 사이즈 오차가 발생할 수 있습니다.\n• 모든 사진의 저작권은 103 SELECTED에 귀속됩니다.\n• 쇼룸 오픈 일정 및 기타 콘텐츠는 인스타그램(@103selected)에서 확인 가능합니다.",
+      "size": "M",
+      "sizeDesc": "",
+      "category": "OUTER",
+      "price": "₩179,000",
+      "discount": "10",
+      "salePrice": "₩161,100",
+      "buyLink": "https://fruitsfamily.com/product/6pznt/a-p-c-parka",
+      "newDays": "",
+      "status": "available",
+      "images": [
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483241582_1_a-p-c-parka.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483243219_2_a-p-c-parka.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483244756_3_a-p-c-parka.jpg",
+        "https://raw.githubusercontent.com/103selected/103-selected/main/images/1797483246244_4_a-p-c-parka.jpg"
+      ],
+      "createdAt": 1797483247631,
+      "modelCode": "",
+      "soldDate": "",
+      "soldPrice": "",
+      "soldChannel": ""
+    },
+    {
       "id": "1797483239968",
       "brand": "Undercover",
       "name": "Long Sleeve Sweatshirt",
